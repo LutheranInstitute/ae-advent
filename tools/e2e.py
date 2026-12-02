@@ -11,14 +11,18 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ans=json.loads(subprocess.check_output(['node',os.path.join(R,'tools','answers.js'),SEED]))
 errs=[]
 with sync_playwright() as p:
-  b=p.chromium.launch()
+  px=os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
+  from urllib.parse import urlparse
+  u=urlparse(px) if px else None
+  prox={'server':f'{u.scheme}://{u.hostname}:{u.port}','username':u.username or '','password':u.password or ''} if (u and '127.0.0.1' not in URL) else None
+  b=p.chromium.launch(**({'proxy':prox} if prox else {}))
   for (w,h,tag) in [(390,844,'390'),(1280,800,'1280')]:
-    ctx=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2 if w<500 else 1)
+    ctx=b.new_context(ignore_https_errors=True,viewport={'width':w,'height':h},device_scale_factor=2 if w<500 else 1)
     pg=ctx.new_page()
     if FAKE!='now': pg.clock.set_fixed_time(FAKE)
     pg.on('console',lambda m: m.type=='error' and errs.append(m.text))
     pg.on('pageerror',lambda e: errs.append(str(e)))
-    pg.goto(URL,wait_until='load')
+    pg.goto(URL,wait_until='load',timeout=60000)
     pg.fill('#seed',SEED); pg.click('#fSeed button[type=submit]')
     pg.screenshot(path=f'{OUT}/cal-{tag}.png',full_page=False)
     sw=pg.evaluate('document.documentElement.scrollWidth'); print(tag,'scrollWidth',sw,'viewport',w)
