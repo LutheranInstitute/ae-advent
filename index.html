@@ -1,0 +1,968 @@
+<!doctype html>
+<!--
+  æ Advent · æ://advent · 2026
+  12 original puzzles grounded in the æ:// / #OSW context, by Yæl Méndez & Hark.
+  Inspired by Advent of Code (https://adventofcode.com/) by Eric Wastl. Not affiliated;
+  no Advent of Code text, story or inputs are used.
+  Look reused from ORIGIN (https://myaelmendez.github.io/origin/flight/, MIT). No LOWLIGHT-derived code here.
+  MIT License · Copyright (c) 2026 Yæl Méndez · Fork freely. Preserve attribution.
+  ⚠ The input generators and the answer checkers live in this file, so the solvers are readable below.
+    That is by design (#opensourceware): play first, read later.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<title>æ Advent · æ://advent 2026</title>
+<meta name="description" content="12 acertijos originales del contexto æ:// #OSW, inspirados en Advent of Code. 12 original puzzles from the æ:// #OSW context, inspired by Advent of Code.">
+<meta property="og:title" content="æ Advent · æ://advent 2026">
+<meta property="og:description" content="12 días · 24 estrellas · acertijos originales del ecosistema æ. 12 days · 24 stars · original puzzles.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 10'%3E%3Crect width='9' height='9' fill='%23F2C94C'/%3E%3Crect x='10' width='9' height='9' fill='%234C9BE8'/%3E%3Crect x='20' width='9' height='9' fill='%233DDC84'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#f3eedf;--dim:#f3eedf99;--line:#f3eedf2e;--gold:#f2d16b;--cyan:#00f3ff;--void:#05060a;--y:#F2C94C;--b:#4C9BE8;--g:#3DDC84;--red:#ff6b5a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--void);color:var(--ink);font:400 15px/1.55 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+ background-image:linear-gradient(#f3eedf08 1px,transparent 1px),linear-gradient(90deg,#f3eedf08 1px,transparent 1px);background-size:32px 32px;overflow-x:hidden}
+a{color:var(--gold)}a:hover{color:var(--ink)}
+.wrap{max-width:980px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.sq{display:inline-flex;gap:4px;margin-bottom:10px}.sq i{width:16px;height:16px;display:block}
+h1{margin:0;font-weight:200;font-size:clamp(34px,9vw,64px);letter-spacing:.22em;line-height:1;text-transform:uppercase}
+h1 b{font-weight:600;text-transform:none}
+.lc{text-transform:none}
+.sub{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:12px;margin-top:8px}
+.credit{font-size:12px;color:var(--dim);margin:6px 0 0;max-width:560px}
+button,.btn{font:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:#0009;border:1px solid #f3eedf66;
+ padding:10px 14px;min-height:44px;min-width:44px;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button[disabled]{opacity:.45;cursor:default}
+input{font:inherit;font-size:16px;color:var(--ink);background:#000;border:1px solid #f3eedf66;border-radius:2px;padding:10px 12px;min-height:44px;min-width:0}
+.player{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 6px;padding:12px;border:1px solid var(--line);background:#05060acc}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--cyan);color:var(--cyan);padding:6px 10px;min-height:44px;max-width:100%;overflow:hidden}
+.badge svg{flex:none}.badge span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player form{display:flex;gap:8px;flex:1 1 260px;min-width:0}.player form input{flex:1}
+.total{margin-left:auto;font-size:18px;letter-spacing:.08em;white-space:nowrap}
+.note{font-size:12px;color:var(--dim);margin:4px 0 0}
+#next{font-size:12px;color:var(--dim);margin:10px 0 0;letter-spacing:.08em}
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:18px 0}
+@media (max-width:720px){.cal{grid-template-columns:repeat(3,1fr)}}
+.day{position:relative;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;min-height:104px;padding:10px;text-transform:none;letter-spacing:.02em;background:#0b0d14;border-color:var(--line)}
+.day .n{font-size:26px;font-weight:200;line-height:1}
+.day .t{font-size:11px;color:var(--dim);line-height:1.3;overflow-wrap:anywhere}
+.day .s{font-size:14px;letter-spacing:.1em}
+.day.locked{background:repeating-linear-gradient(135deg,#0b0d14 0 8px,#080a10 8px 16px)}
+.day.locked .n{opacity:.5}
+.day.cur{border-color:var(--gold)}
+.day .bar{position:absolute;left:0;right:0;top:0;height:3px}
+#view{border:1px solid var(--line);background:#05060ae6;padding:16px;margin-top:8px}
+#view[hidden]{display:none}
+#view h2{margin:0 0 4px;font-weight:300;font-size:clamp(20px,5vw,30px);letter-spacing:.04em}
+#view h3{margin:22px 0 6px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.story p{margin:.6em 0;overflow-wrap:anywhere}
+code{color:var(--gold);background:#f2d16b12;padding:0 3px;border-radius:2px;overflow-wrap:anywhere}
+pre{margin:6px 0;background:#000;border:1px solid var(--line);padding:10px;max-height:280px;overflow:auto;font-size:13px;line-height:1.4;white-space:pre;max-width:100%}
+.exans{font-size:13px;color:var(--dim)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.ans{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.ans input{flex:1 1 180px}
+.msg{min-height:1.4em;font-size:14px}.msg.ok{color:var(--g)}.msg.no{color:var(--red)}
+.star{display:inline-block}
+.done{color:var(--g);font-size:14px;margin:10px 0}
+.lockbox{color:var(--dim)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:22px 0}
+.links a{font-size:12px;letter-spacing:.06em;text-transform:none;justify-content:flex-start;color:var(--ink)}
+footer{border-top:1px solid var(--line);margin-top:26px;padding-top:14px;font-size:12px;color:var(--dim);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+.marks{display:flex;gap:10px}.mark{border:1px solid var(--line);padding:6px 10px;color:var(--ink);letter-spacing:.1em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .45s ease-out}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="sq" aria-hidden="true"><i style="background:var(--y)"></i><i style="background:var(--b)"></i><i style="background:var(--g)"></i></div>
+    <h1><b>æ</b> Advent</h1>
+    <div class="sub"><span class="lc">æ://advent</span> · 2026 · <span data-t="subtitle"></span></div>
+    <p class="credit"><span data-t="inspired"></span> <a href="https://adventofcode.com/" target="_blank" rel="noopener">Advent of Code</a> <span data-t="inspired2"></span></p>
+  </div>
+  <button id="bLang" aria-label="Language / idioma">EN</button>
+</header>
+
+<section class="player" aria-label="player">
+  <div class="badge" title="Private Client"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 5 L9 17 L15 5 M20 3 V19" fill="none" stroke="#00f3ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="who"></span></div>
+  <form id="fSeed" autocomplete="off">
+    <label class="sr" for="seed" data-t="seedLabel"></label>
+    <input id="seed" maxlength="40" spellcheck="false">
+    <button type="submit" data-t="use"></button>
+    <button type="button" id="bRand" data-t="random"></button>
+  </form>
+  <div class="total" aria-live="polite"><span id="tot">0</span>/24 ⭐</div>
+  <p class="note" data-t="seedNote" style="flex-basis:100%"></p>
+</section>
+<p id="next"></p>
+
+<nav class="cal" id="cal" aria-label="calendar"></nav>
+
+<section id="view" hidden aria-live="polite"></section>
+
+<div class="links">
+  <a class="btn" href="https://myaelmendez.github.io/origin/flight/" target="_blank" rel="noopener">🛩️ ORIGIN · <span data-t="lOrigin"></span></a>
+  <a class="btn" href="https://lutheraninstitute.github.io/molt-photos/" target="_blank" rel="noopener">🎬 æ://motion_pictures · <span data-t="lSala"></span></a>
+  <a class="btn" href="https://github.com/LutheranInstitute/ae-advent" target="_blank" rel="noopener">⌥ GitHub · <span data-t="lRepo"></span></a>
+</div>
+
+<footer>
+  <div>#opensourceware · #OSW<br>Many agents. One principal.<br><span data-t="license"></span></div>
+  <div class="marks" aria-label="marks"><span class="mark" title="Yæl Méndez · developer">æ dude</span><span class="mark" title="Instituto Luterano Latinoamericano">L://</span></div>
+</footer>
+</div>
+
+<script>
+/* æ Advent · shared helpers (PRNG, SHA-256, math). MIT. */
+(function (G) {
+  "use strict";
+  const AE = G.AE = G.AE || { days: {} };
+  function hash32(s) { let h = 2166136261 >>> 0; for (const ch of String(s)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; }
+  /* mulberry32 seeded from FNV-1a of the seed string */
+  AE.rng = function (seed) {
+    let a = hash32(seed);
+    const r = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    r.int = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+    r.pick = a => a[Math.floor(r() * a.length)];
+    r.chance = p => r() < p;
+    r.shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    r.hex = n => { let s = ""; while (s.length < n) s += Math.floor(r() * 16).toString(16); return s; };
+    return r;
+  };
+  /* synchronous SHA-256 of a UTF-8 string, hex output */
+  const ror = (x, n) => (x >>> n) | (x << (32 - n));
+  let K = null, H0 = null;
+  function consts() {
+    K = []; H0 = []; let n = 2, c = 0;
+    const frac = x => ((x - Math.floor(x)) * 4294967296) >>> 0;
+    while (c < 64) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; }
+      if (p) { if (c < 8) H0[c] = frac(Math.pow(n, 1 / 2)); K[c] = frac(Math.pow(n, 1 / 3)); c++; } n++; }
+  }
+  AE.sha256 = function (str) {
+    if (!K) consts();
+    const bytes = new TextEncoder().encode(str), l = bytes.length, bl = ((l + 9 + 63) >> 6) << 6;
+    const m = new Uint8Array(bl); m.set(bytes); m[l] = 0x80;
+    const dv = new DataView(m.buffer), bits = l * 8;
+    dv.setUint32(bl - 4, bits >>> 0); dv.setUint32(bl - 8, Math.floor(bits / 4294967296));
+    const w = new Uint32Array(64); let h = H0.slice();
+    for (let i = 0; i < bl; i += 64) {
+      for (let t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4);
+      for (let t = 16; t < 64; t++) { const x = w[t - 15], y = w[t - 2];
+        w[t] = (w[t - 16] + (ror(x, 7) ^ ror(x, 18) ^ (x >>> 3)) + w[t - 7] + (ror(y, 17) ^ ror(y, 19) ^ (y >>> 10))) >>> 0; }
+      let [a, b, c, d, e, f, g, hh] = h;
+      for (let t = 0; t < 64; t++) {
+        const t1 = (hh + (ror(e, 6) ^ ror(e, 11) ^ ror(e, 25)) + ((e & f) ^ (~e & g)) + K[t] + w[t]) >>> 0;
+        const t2 = ((ror(a, 2) ^ ror(a, 13) ^ ror(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h = [a, b, c, d, e, f, g, hh].map((v, k) => (v + h[k]) >>> 0);
+    }
+    return h.map(v => v.toString(16).padStart(8, "0")).join("");
+  };
+  AE.gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+  AE.lcm = (a, b) => a / AE.gcd(a, b) * b;
+  AE.lines = s => String(s).replace(/\r/g, "").split("\n").map(x => x.trim()).filter(Boolean);
+  /* the ORIGIN network gates (from ORIGIN's NODES array) */
+  AE.NODES = [
+    { id: "origin", name: "x0:y0:z0:æ0" }, { id: "aaa", name: "æææ.com" }, { id: "pc", name: "PrivateClient.ai" },
+    { id: "ael", name: "æl.net" }, { id: "li", name: "L:// Institute" }, { id: "cli", name: "cli.llc" },
+    { id: "teo", name: "Teología LATAM" }, { id: "osw", name: "#OSW" }
+  ];
+  AE.day = (n, def) => { def.n = n; AE.days[n] = def; };
+})(typeof window !== "undefined" ? window : globalThis);
+/* per-player input: seed string + day → deterministic text */
+(function (G) { const AE = G.AE; AE.input = (n, seed) => AE.days[n].gen(AE.rng(`æ-advent-2026|${n}|${seed}`)); })(typeof window !== "undefined" ? window : globalThis);
+
+/* ⚠ SPOILER · æ Advent day 1 · reference solver + input generator. MIT. */
+AE.day(1, {
+  title: { es: "Despegue en x0:y0:z0:æ0", en: "Takeoff at x0:y0:z0:æ0" },
+  teaser: { es: "Un jet, ocho portales y una noche que se acerca.", en: "One jet, eight gates and a night closing in." },
+  story: {
+    es: `<p>El jet <b>Private Client</b> de ORIGIN despega desde <code>x0:y0:z0:æ0</code>. Cada portal que cruza es un nodo de la red æ: <code>æææ.com</code>, <code>PrivateClient.ai</code>, <code>æl.net</code>, <code>L:// Institute</code>, <code>cli.llc</code>, <code>Teología LATAM</code>, <code>#OSW</code>.</p>
+<p>La caja negra guardó tu bitácora: una línea por portal, con el nombre del nodo y la distancia <code>d</code> (en centésimas del radio) entre el jet y el centro del portal. Con <code>d &lt; 35</code> el paso es <em>perfecto</em> (3 puntos); con <code>35 ≤ d &lt; 100</code> es un acierto (1 punto); con <code>d ≥ 100</code> fallaste (0 puntos). El nombre del nodo es todo lo que va antes del último espacio.</p>
+<p><b>¿Cuántos puntos suma tu bitácora?</b></p>`,
+    en: `<p>ORIGIN's <b>Private Client</b> jet takes off from <code>x0:y0:z0:æ0</code>. Every gate it flies through is a node of the æ network: <code>æææ.com</code>, <code>PrivateClient.ai</code>, <code>æl.net</code>, <code>L:// Institute</code>, <code>cli.llc</code>, <code>Teología LATAM</code>, <code>#OSW</code>.</p>
+<p>The black box kept your flight log: one line per gate, with the node's name and the distance <code>d</code> (in hundredths of the radius) between the jet and the gate's centre. With <code>d &lt; 35</code> the pass is <em>perfect</em> (3 points); with <code>35 ≤ d &lt; 100</code> it's a hit (1 point); with <code>d ≥ 100</code> you missed (0 points). The node's name is everything before the last space.</p>
+<p><b>How many points does your log add up to?</b></p>`
+  },
+  story2: {
+    es: `<p>La luz se agota. Empiezas con <code>100</code> de luz. Antes de cada portal pierdes <code>7</code>. Luego: perfecto <code>+24</code>, acierto <code>+16</code>, fallo <code>−18</code>. La luz nunca pasa de <code>100</code> (se recorta después de cada portal). Si tras un portal la luz queda en <code>0</code> o menos, <em>cae la noche</em>.</p>
+<p><b>¿En qué línea de la bitácora (contando desde 1) cae la noche?</b></p>`,
+    en: `<p>The light runs out. You start with <code>100</code> light. Before each gate you lose <code>7</code>. Then: perfect <code>+24</code>, hit <code>+16</code>, miss <code>−18</code>. Light never goes above <code>100</code> (it is capped after each gate). If after a gate the light is at <code>0</code> or below, <em>night falls</em>.</p>
+<p><b>On which line of the log (counting from 1) does night fall?</b></p>`
+  },
+  example: `x0:y0:z0:æ0 3
+æææ.com 20
+PrivateClient.ai 120
+æl.net 99
+cli.llc 150
+#OSW 35
+Teología LATAM 101
+L:// Institute 140
+#OSW 133
+æææ.com 0
+cli.llc 100`,
+  ex: [11, 9],
+  gen(r) {
+    const names = AE.NODES.map(n => n.name);
+    for (;;) {
+      const out = [];
+      for (let i = 0; i < 300; i++) {
+        const pMiss = 0.08 + 0.5 * i / 300;
+        const d = r.chance(pMiss) ? r.int(100, 160) : (r.chance(0.35) ? r.int(0, 34) : r.int(35, 99));
+        out.push(r.pick(names) + " " + d);
+      }
+      const s = out.join("\n");
+      if (this.p2(s) !== null) return s;
+    }
+  },
+  parse(input) { return AE.lines(input).map(l => +l.slice(l.lastIndexOf(" ") + 1)); },
+  p1(input) { return this.parse(input).reduce((s, d) => s + (d < 35 ? 3 : d < 100 ? 1 : 0), 0); },
+  p2(input) {
+    let L = 100; const ds = this.parse(input);
+    for (let i = 0; i < ds.length; i++) {
+      const d = ds[i]; L -= 7; L += d < 35 ? 24 : d < 100 ? 16 : -18; L = Math.min(100, L);
+      if (L <= 0) return i + 1;
+    }
+    return null;
+  }
+});
+
+/* ⚠ SPOILER · æ Advent day 2 · reference solver + input generator. MIT. */
+AE.day(2, {
+  title: { es: "La gramática del ciclo æ://", en: "The æ:// lifecycle grammar" },
+  teaser: { es: "🛬 💧 🦞 🧶 🗳️ 🔐 📟 📖 — ¿en ese orden?", en: "🛬 💧 🦞 🧶 🗳️ 🔐 📟 📖 — in that order?" },
+  story: {
+    es: `<p>En el runtime æ cada agente vive un ciclo escrito con glifos: <code>🛬</code> llegar · <code>💧</code> instanciar · <code>🦞</code> ejecutar/mudar · <code>🧶</code> preservar contexto · <code>🗳️</code> evaluar · <code>🔐</code> autorizar · <code>📟</code> testigo/recibo · <code>📖</code> archivar.</p>
+<p>Tu entrada es la bitácora de muchos agentes: <code>agent-N:</code> y sus glifos separados por espacios. Un rastro es <em>canónico</em> si es exactamente <code>🛬 💧 🦞 🧶 🗳️ 🔐 📟 📖</code>, ni más ni menos. (Ignora el selector de variación U+FE0F si tu editor lo pierde.)</p>
+<p><b>¿Cuántos rastros son canónicos?</b></p>`,
+    en: `<p>In the æ runtime every agent lives a cycle written in glyphs: <code>🛬</code> arrive · <code>💧</code> instantiate · <code>🦞</code> execute/molt · <code>🧶</code> preserve context · <code>🗳️</code> evaluate · <code>🔐</code> authorize · <code>📟</code> witness/receipt · <code>📖</code> archive.</p>
+<p>Your input is the log of many agents: <code>agent-N:</code> followed by glyphs separated by spaces. A trace is <em>canonical</em> if it is exactly <code>🛬 💧 🦞 🧶 🗳️ 🔐 📟 📖</code>, no more, no less. (Ignore the U+FE0F variation selector if your editor drops it.)</p>
+<p><b>How many traces are canonical?</b></p>`
+  },
+  story2: {
+    es: `<p>La gramática real es una máquina de estados. Debe empezar en <code>🛬</code> y terminar en <code>📖</code>. Transiciones válidas: <code>🛬→💧</code>, <code>💧→🦞</code>, <code>🦞→🧶</code>, <code>🧶→🦞</code> (mudar otra vez) o <code>🧶→🗳️</code>, <code>🗳️→🔐</code> o <code>🗳️→🦞</code> (escalado: volver a ejecutar), <code>🔐→📟</code>, <code>📟→📖</code>.</p>
+<p>Además, <code>❄️</code> (pausa) puede aparecer después de cualquier glifo salvo <code>🛬</code> y <code>📖</code>; puede repetirse, y al reanudar el siguiente glifo debe ser válido desde el estado anterior a la pausa. Un rastro no puede terminar en pausa.</p>
+<p><b>Suma los números de agente de todos los rastros válidos.</b></p>`,
+    en: `<p>The real grammar is a state machine. It must start at <code>🛬</code> and end at <code>📖</code>. Valid transitions: <code>🛬→💧</code>, <code>💧→🦞</code>, <code>🦞→🧶</code>, <code>🧶→🦞</code> (molt again) or <code>🧶→🗳️</code>, <code>🗳️→🔐</code> or <code>🗳️→🦞</code> (escalation: execute again), <code>🔐→📟</code>, <code>📟→📖</code>.</p>
+<p>Also, <code>❄️</code> (pause) may appear after any glyph except <code>🛬</code> and <code>📖</code>; it may repeat, and on resuming the next glyph must be valid from the state before the pause. A trace cannot end paused.</p>
+<p><b>Add up the agent numbers of all valid traces.</b></p>`
+  },
+  example: `agent-1: 🛬 💧 🦞 🧶 🗳️ 🔐 📟 📖
+agent-2: 🛬 💧 🦞 🧶 🦞 🧶 🗳️ 🔐 📟 📖
+agent-3: 🛬 💧 🦞 🗳️ 🔐 📟 📖
+agent-4: 🛬 💧 ❄️ 🦞 🧶 🗳️ 🦞 🧶 🗳️ 🔐 📟 📖
+agent-5: 🛬 💧 🦞 🧶 🗳️ 📟 🔐 📖
+agent-6: 🛬 💧 🦞 🧶 🗳️ 🔐 📟 📖 ❄️`,
+  ex: [1, 7],
+  G: ["🛬", "💧", "🦞", "🧶", "🗳️", "🔐", "📟", "📖"],
+  NEXT: { "🛬": ["💧"], "💧": ["🦞"], "🦞": ["🧶"], "🧶": ["🦞", "🗳"], "🗳": ["🔐", "🦞"], "🔐": ["📟"], "📟": ["📖"], "📖": [] },
+  parse(input) {
+    return AE.lines(input).map(l => {
+      const m = l.match(/^agent-(\d+):\s*(.*)$/);
+      return { id: +m[1], g: m[2].replace(/\uFE0F/g, "").split(/\s+/).filter(Boolean) };
+    });
+  },
+  p1(input) { const c = this.G.join(" ").replace(/\uFE0F/g, ""); return this.parse(input).filter(t => t.g.join(" ") === c).length; },
+  valid(g) {
+    if (g[0] !== "🛬" || g[g.length - 1] !== "📖") return false;
+    let s = "🛬", paused = false;
+    for (let i = 1; i < g.length; i++) {
+      const x = g[i];
+      if (x === "❄") { if (s === "🛬" || s === "📖") return false; paused = true; continue; }
+      if (!(this.NEXT[s] || []).includes(x)) return false;
+      s = x; paused = false;
+    }
+    return !paused && s === "📖";
+  },
+  p2(input) { return this.parse(input).filter(t => this.valid(t.g)).reduce((a, t) => a + t.id, 0); },
+  gen(r) {
+    const G = this.G, P = "❄️";
+    const out = []; const ids = r.shuffle(Array.from({ length: 900 }, (_, i) => i + 1)).slice(0, 220);
+    for (const id of ids) {
+      let g;
+      const k = r();
+      if (k < 0.22) g = G.slice();
+      else {
+        g = ["🛬", "💧"]; let molts = r.int(1, 3), votes = r.int(1, 2);
+        for (let v = 0; v < votes; v++) { for (let m = 0; m < molts; m++) g.push("🦞", "🧶"); if (v < votes - 1) g.push("🗳️"); molts = r.int(1, 2); }
+        g.push("🗳️", "🔐", "📟", "📖");
+        const pauses = r.int(0, 2);
+        for (let p = 0; p < pauses; p++) { const at = r.int(2, g.length - 1); g.splice(at, 0, ...Array(r.int(1, 2)).fill(P)); }
+        if (k > 0.58) { // corrupt it
+          const c = r.int(0, 5);
+          if (c === 0) { const i = r.int(1, g.length - 2); [g[i], g[i + 1]] = [g[i + 1], g[i]]; }
+          else if (c === 1) g.splice(r.int(1, g.length - 2), 1);
+          else if (c === 2) g.push(P);
+          else if (c === 3) g.splice(1, 0, P);
+          else if (c === 4) g.shift();
+          else { const i = g.indexOf("🔐"); g.splice(i, 0, "🧶"); }
+        }
+      }
+      out.push(`agent-${id}: ${g.join(" ")}`);
+    }
+    return out.join("\n");
+  }
+});
+
+/* ⚠ SPOILER · æ Advent day 3 · reference solver + input generator. MIT. */
+AE.day(3, {
+  title: { es: "El Evidence Bus", en: "The Evidence Bus" },
+  teaser: { es: "Recibos SHA-256 encadenados desde GENESIS. Alguien tocó uno.", en: "SHA-256 receipts chained from GENESIS. Someone touched one." },
+  story: {
+    es: `<p>Evidence ≠ Authority: los recibos informan, la persona decide. El <b>Evidence Bus</b> guarda recibos encadenados. Cada línea es <code>rID prev=… hash=… body=…</code>.</p>
+<p>Un recibo es <em>íntegro</em> si su <code>hash</code> es igual a los primeros 16 caracteres hexadecimales de <code>SHA-256(prev + "|" + body)</code> (texto UTF-8; <code>body</code> es todo lo que sigue a <code>body=</code>).</p>
+<p><b>¿Cuántos recibos son íntegros?</b></p>`,
+    en: `<p>Evidence ≠ Authority: receipts inform, the human decides. The <b>Evidence Bus</b> keeps chained receipts. Each line is <code>rID prev=… hash=… body=…</code>.</p>
+<p>A receipt is <em>intact</em> if its <code>hash</code> equals the first 16 hex characters of <code>SHA-256(prev + "|" + body)</code> (UTF-8 text; <code>body</code> is everything after <code>body=</code>).</p>
+<p><b>How many receipts are intact?</b></p>`
+  },
+  story2: {
+    es: `<p>Las líneas están desordenadas. La cadena empieza en <code>GENESIS</code>: el primer eslabón es el recibo cuyo <code>prev</code> es igual a los primeros 16 hex de <code>SHA-256("GENESIS")</code>. El siguiente es el recibo cuyo <code>prev</code> es el <code>hash</code> del actual, y así. Recorre la cadena mientras cada recibo sea íntegro; detente en el primero que no lo sea (no cuenta) o cuando no haya sucesor.</p>
+<p><b>Suma los ID de los recibos verificados de la cadena.</b></p>`,
+    en: `<p>The lines are shuffled. The chain starts at <code>GENESIS</code>: the first link is the receipt whose <code>prev</code> equals the first 16 hex of <code>SHA-256("GENESIS")</code>. The next is the receipt whose <code>prev</code> is the current one's <code>hash</code>, and so on. Walk the chain while each receipt is intact; stop at the first one that isn't (it doesn't count) or when there is no successor.</p>
+<p><b>Add up the IDs of the verified receipts in the chain.</b></p>`
+  },
+  h(prev, body) { return AE.sha256(prev + "|" + body).slice(0, 16); },
+  get example() {
+    const g = AE.sha256("GENESIS").slice(0, 16), h = this.h.bind(this);
+    const b7 = "🛬 hark arrive æl.net", b3 = "🦞 hermes molt cli.llc", b9 = "📟 codex witness #OSW", b4 = "📖 hark archive æææ.com", b5 = "🧶 hark persist L://";
+    const h7 = h(g, b7), h3 = h(h7, b3), h9 = h(h3, b9), h4 = h(h9, b4), p5 = "0123456789abcdef", h5 = h(p5, b5);
+    return [`r3 prev=${h7} hash=${h3} body=${b3}`, `r5 prev=${p5} hash=${h5} body=${b5}`,
+      `r9 prev=${h3} hash=${h9} body=📟 codex witness #0SW`, `r7 prev=${g} hash=${h7} body=${b7}`,
+      `r4 prev=${h9} hash=${h4} body=${b4}`].join("\n");
+  },
+  ex: [4, 10],
+  parse(input) {
+    return AE.lines(input).map(l => {
+      const m = l.match(/^r(\d+) prev=([0-9a-f]+) hash=([0-9a-f]+) body=(.*)$/);
+      return { id: +m[1], prev: m[2], hash: m[3], body: m[4] };
+    });
+  },
+  ok(x) { return this.h(x.prev, x.body) === x.hash; },
+  p1(input) { return this.parse(input).filter(x => this.ok(x)).length; },
+  p2(input) {
+    const rs = this.parse(input), by = new Map(rs.map(x => [x.prev, x]));
+    let cur = AE.sha256("GENESIS").slice(0, 16), sum = 0, seen = new Set();
+    for (;;) { const x = by.get(cur); if (!x || seen.has(x) || !this.ok(x)) return sum; seen.add(x); sum += x.id; cur = x.hash; }
+  },
+  gen(r) {
+    const G = ["🛬 arrive", "💧 instantiate", "🦞 molt", "🧶 persist", "🗳️ evaluate", "🔐 authorize", "📟 witness", "📖 archive"];
+    const agents = ["hark", "hermes", "codex", "wætz", "asimov"], nodes = AE.NODES.map(n => n.name);
+    const body = () => { const [g, v] = r.pick(G).split(" "); return `${g} ${r.pick(agents)} ${v} ${r.pick(nodes)} #${r.int(1, 9999)}`; };
+    const ids = r.shuffle(Array.from({ length: 998 }, (_, i) => i + 1));
+    let cur = AE.sha256("GENESIS").slice(0, 16); const out = []; const N = 140, bad = r.int(45, 120);
+    for (let i = 0; i < N; i++) {
+      const b = body(), hh = this.h(cur, b);
+      out.push(`r${ids[i]} prev=${cur} hash=${hh} body=${i === bad ? b.replace(/#(\d+)$/, (_, d) => "#" + (+d + r.int(1, 9))) : b}`);
+      cur = hh;
+    }
+    for (let i = 0; i < 30; i++) {
+      const p = r.hex(16), b = body(); let hh = this.h(p, b); if (r.chance(0.4)) hh = r.hex(16);
+      out.push(`r${ids[N + i]} prev=${p} hash=${hh} body=${b}`);
+    }
+    return r.shuffle(out).join("\n");
+  }
+});
+
+/* ⚠ SPOILER · æ Advent day 4 · reference solver + input generator. MIT. */
+AE.day(4, {
+  title: { es: "El eje de autoridad", en: "The authority axis" },
+  teaser: { es: "El contexto puede propagarse; la autoridad no.", en: "Context may propagate; authority does not." },
+  story: {
+    es: `<p>Cada entorno æ vive en el eje <code>x0:y0:z0:æ0</code>: tres coordenadas y un nivel de autoridad, de <code>æ0</code> (público) a <code>æ3</code> (custodia). Tu entrada lista entornos: <code>nombre @x:y:z parent=… ask=æk grant=…</code>.</p>
+<p>La autoridad <em>efectiva</em> de un entorno: si pide <code>æ0</code> o <code>æ1</code>, la recibe. Si pide <code>æ2</code> o <code>æ3</code>, solo la recibe con concesión del principal <em>y</em> recibo de testigo: <code>grant=pk+wr</code>. Si no, se queda en <code>æ1</code>. Lo que tenga el padre no importa.</p>
+<p><b>Suma la autoridad efectiva (0–3) de todos los entornos.</b></p>`,
+    en: `<p>Every æ environment lives on the <code>x0:y0:z0:æ0</code> axis: three coordinates and an authority level, from <code>æ0</code> (public) to <code>æ3</code> (custody). Your input lists environments: <code>name @x:y:z parent=… ask=æk grant=…</code>.</p>
+<p>An environment's <em>effective</em> authority: if it asks for <code>æ0</code> or <code>æ1</code>, it gets it. If it asks for <code>æ2</code> or <code>æ3</code>, it only gets it with a principal grant <em>and</em> a witness receipt: <code>grant=pk+wr</code>. Otherwise it stays at <code>æ1</code>. Whatever the parent has does not matter.</p>
+<p><b>Add up the effective authority (0–3) of all environments.</b></p>`
+  },
+  story2: {
+    es: `<p>Un auditor ingenuo cree que la autoridad se hereda: para él, la autoridad de un entorno es el máximo entre la suya efectiva y la ingenua de su padre (<code>ROOT</code> no tiene). Los entornos donde la ingenua supera a la efectiva quedarían sobre-empoderados.</p>
+<p><b>Suma <code>|x|+|y|+|z|</code> de todos los entornos sobre-empoderados.</b></p>`,
+    en: `<p>A naive auditor thinks authority is inherited: to them, an environment's authority is the maximum of its own effective authority and its parent's naive one (<code>ROOT</code> has none). Environments where the naive value exceeds the effective one would be over-empowered.</p>
+<p><b>Add up <code>|x|+|y|+|z|</code> over all over-empowered environments.</b></p>`
+  },
+  example: `fork @-3:0:4 parent=lab ask=æ0 grant=-
+root @0:0:0 parent=ROOT ask=æ1 grant=-
+lab @1:2:0 parent=root ask=æ3 grant=pk
+twin @2:-1:1 parent=root ask=æ2 grant=pk+wr
+væult @0:0:5 parent=twin ask=æ2 grant=wr`,
+  ex: [5, 12],
+  parse(input) {
+    return AE.lines(input).map(l => {
+      const m = l.match(/^(\S+) @(-?\d+):(-?\d+):(-?\d+) parent=(\S+) ask=æ(\d) grant=(\S+)$/);
+      return { name: m[1], x: +m[2], y: +m[3], z: +m[4], parent: m[5], ask: +m[6], grant: m[7] };
+    });
+  },
+  eff(e) { const g = e.grant.split("+"); return e.ask <= 1 ? e.ask : (g.includes("pk") && g.includes("wr") ? e.ask : 1); },
+  p1(input) { return this.parse(input).reduce((s, e) => s + this.eff(e), 0); },
+  p2(input) {
+    const es = this.parse(input), by = new Map(es.map(e => [e.name, e])), memo = new Map();
+    const naive = e => { if (memo.has(e.name)) return memo.get(e.name); const p = by.get(e.parent); const v = Math.max(this.eff(e), p ? naive(p) : -1); memo.set(e.name, v); return v; };
+    return es.filter(e => naive(e) > this.eff(e)).reduce((s, e) => s + Math.abs(e.x) + Math.abs(e.y) + Math.abs(e.z), 0);
+  },
+  gen(r) {
+    const W = ["hark", "hermes", "codex", "loft", "floor", "tower", "twin", "væult", "lab", "sala", "nodo", "omni", "viewport", "witness", "fork", "store"];
+    const es = [], names = new Set();
+    for (let i = 0; i < 130; i++) {
+      let n; do n = `${r.pick(W)}-${r.int(1, 99)}`; while (names.has(n)); names.add(n);
+      const parent = i < 4 ? "ROOT" : es[Math.floor(Math.pow(r(), 1.6) * es.length)].n;
+      const ask = r.pick([0, 1, 1, 2, 2, 3, 3]);
+      const grant = r.pick(["pk+wr", "pk+wr", "pk", "wr", "-", "-"]);
+      es.push({ n, parent, ask, grant, x: r.int(-9, 9), y: r.int(-9, 9), z: r.int(-9, 9) });
+    }
+    return r.shuffle(es).map(e => `${e.n} @${e.x}:${e.y}:${e.z} parent=${e.parent} ask=æ${e.ask} grant=${e.grant}`).join("\n");
+  }
+});
+
+/* ⚠ SPOILER · æ Advent day 5 · reference solver + input generator. MIT. */
+AE.day(5, {
+  title: { es: "Manifiestos æQR", en: "æQR manifests" },
+  teaser: { es: "Ninguna capacidad sin procedencia.", en: "No capability without provenance." },
+  story: {
+    es: `<p>Un æQR no apunta a una página: resuelve a un <em>manifiesto</em> versionado con capacidades y procedencia. (En este acertijo los æQR son conceptuales, no escaneables.) Cada línea: <code>æQR:ID prov=… cap=a+b+…</code>.</p>
+<p>Regla: <em>ninguna capacidad sin procedencia</em>. Un manifiesto con <code>prov=origin</code> declara sus capacidades y es válido. Cualquier otro es válido localmente si su <code>prov</code> existe y <em>todas</em> sus capacidades están en las capacidades de ese manifiesto.</p>
+<p><b>¿Cuántos manifiestos son válidos localmente?</b></p>`,
+    en: `<p>An æQR doesn't point to a page: it resolves to a versioned <em>manifest</em> with capabilities and provenance. (In this puzzle the æQRs are conceptual, not scannable.) Each line: <code>æQR:ID prov=… cap=a+b+…</code>.</p>
+<p>Rule: <em>no capability without provenance</em>. A manifest with <code>prov=origin</code> declares its own capabilities and is valid. Any other is locally valid if its <code>prov</code> exists and <em>all</em> its capabilities are among that manifest's capabilities.</p>
+<p><b>How many manifests are locally valid?</b></p>`
+  },
+  story2: {
+    es: `<p>La procedencia es una cadena. Un manifiesto es <em>válido de verdad</em> si es válido localmente y su <code>prov</code> también es válido de verdad (o es <code>origin</code>).</p>
+<p><b>Suma los ID de los manifiestos válidos de verdad.</b></p>`,
+    en: `<p>Provenance is a chain. A manifest is <em>truly valid</em> if it is locally valid and its <code>prov</code> is also truly valid (or is <code>origin</code>).</p>
+<p><b>Add up the IDs of the truly valid manifests.</b></p>`
+  },
+  example: `æQR:10 prov=origin cap=read+draft+receipt
+æQR:20 prov=10 cap=read+receipt
+æQR:30 prov=20 cap=read+draft
+æQR:40 prov=30 cap=draft
+æQR:50 prov=99 cap=read
+æQR:60 prov=20 cap=receipt`,
+  ex: [4, 90],
+  parse(input) {
+    return AE.lines(input).map(l => { const m = l.match(/^æQR:(\d+) prov=(\S+) cap=(\S+)$/); return { id: m[1], prov: m[2], cap: m[3].split("+") }; });
+  },
+  local(x, by) { if (x.prov === "origin") return true; const p = by.get(x.prov); return !!p && x.cap.every(c => p.cap.includes(c)); },
+  p1(input) { const ms = this.parse(input), by = new Map(ms.map(x => [x.id, x])); return ms.filter(x => this.local(x, by)).length; },
+  p2(input) {
+    const ms = this.parse(input), by = new Map(ms.map(x => [x.id, x])), memo = new Map();
+    const ok = (x, depth = 0) => {
+      if (memo.has(x.id)) return memo.get(x.id); if (depth > 5000) return false;
+      memo.set(x.id, false);
+      const v = this.local(x, by) && (x.prov === "origin" || ok(by.get(x.prov), depth + 1));
+      memo.set(x.id, v); return v;
+    };
+    return ms.filter(x => ok(x)).reduce((s, x) => s + +x.id, 0);
+  },
+  gen(r) {
+    const CAPS = ["read", "draft", "receipt", "voice", "face", "publish", "pay", "fork", "witness", "translate"];
+    const ids = r.shuffle(Array.from({ length: 9900 }, (_, i) => i + 100)), ms = [];
+    for (let i = 0; i < 200; i++) {
+      const id = String(ids[i]);
+      if (i < 14) { ms.push({ id, prov: "origin", cap: r.shuffle(CAPS.slice()).slice(0, r.int(4, 8)) }); continue; }
+      if (r.chance(0.04)) { ms.push({ id, prov: String(ids[9000 + i]), cap: [r.pick(CAPS)] }); continue; }
+      const p = ms[Math.floor(Math.pow(r(), 0.7) * ms.length)];
+      let cap = r.shuffle(p.cap.slice()).slice(0, r.int(1, p.cap.length));
+      if (r.chance(0.13)) { const extra = CAPS.filter(c => !p.cap.includes(c)); if (extra.length) cap.push(r.pick(extra)); }
+      ms.push({ id, prov: p.id, cap });
+    }
+    return r.shuffle(ms).map(x => `æQR:${x.id} prov=${x.prov} cap=${x.cap.join("+")}`).join("\n");
+  }
+});
+
+/* ⚠ SPOILER · æ Advent day 6 · reference solver + input generator. MIT. */
+AE.day(6, {
+  title: { es: "La cartelera de la sala", en: "The sala's billboard" },
+  teaser: { es: "Películas 9:16 a 30 fps, y un límite de 4 MB.", en: "9:16 films at 30 fps, and a 4 MB limit." },
+  story: {
+    es: `<p>La sala <code>æ://motion_pictures</code> proyecta películas verticales 9:16 de 1080×1920 a <b>30 fps</b>. Cada línea de la cartelera: <code>slug mm:ss.ff kbps</code>, donde <code>ff</code> son fotogramas (0–29) y <code>kbps</code> la tasa media en kilobits por segundo (1 kbps = 1000 bits/s).</p>
+<p>Una película cabe en la sala si su tamaño, <code>segundos × kbps × 1000 / 8</code> bytes, es como mucho <code>4 000 000</code> bytes. (Pista: compáralo en fotogramas para evitar decimales.)</p>
+<p><b>Suma los fotogramas de todas las películas que caben.</b></p>`,
+    en: `<p>The sala <code>æ://motion_pictures</code> shows vertical 9:16 films, 1080×1920 at <b>30 fps</b>. Each billboard line: <code>slug mm:ss.ff kbps</code>, where <code>ff</code> are frames (0–29) and <code>kbps</code> the average rate in kilobits per second (1 kbps = 1000 bits/s).</p>
+<p>A film fits if its size, <code>seconds × kbps × 1000 / 8</code> bytes, is at most <code>4 000 000</code> bytes. (Hint: compare in frames to avoid decimals.)</p>
+<p><b>Add up the frames of all the films that fit.</b></p>`
+  },
+  story2: {
+    es: `<p>Noche de estreno con <b>dos pantallas</b>, A y B, ambas libres en el fotograma 0. Toma <em>todas</em> las películas en el orden de la cartelera; cada una va a la pantalla que quede libre antes (si empatan, A). Tras cada película, su pantalla necesita un intermedio de 15 s (<code>450</code> fotogramas) antes de la siguiente.</p>
+<p><b>¿En qué fotograma termina la última película?</b> (el final de la que acabe más tarde, sin contar su intermedio)</p>`,
+    en: `<p>Premiere night with <b>two screens</b>, A and B, both free at frame 0. Take <em>all</em> films in billboard order; each goes to the screen that frees up first (ties go to A). After each film its screen needs a 15 s intermission (<code>450</code> frames) before the next one.</p>
+<p><b>At which frame does the last film end?</b> (the end of whichever finishes latest, not counting its intermission)</p>`
+  },
+  example: `origin-flight-es 01:00.00 380
+tu-sala-es 01:00.22 330
+luxar-ae-space-es 00:59.06 405
+aguanta-ae-dude-es 01:00.15 900`,
+  ex: [5398, 4087],
+  parse(input) {
+    return AE.lines(input).map(l => { const m = l.match(/^(\S+) (\d+):(\d+)\.(\d+) (\d+)$/); return { slug: m[1], f: (+m[2] * 60 + +m[3]) * 30 + +m[4], kbps: +m[5] }; });
+  },
+  p1(input) { return this.parse(input).filter(x => x.f * x.kbps <= 960000).reduce((s, x) => s + x.f, 0); },
+  p2(input) {
+    const free = [0, 0]; let end = 0;
+    for (const x of this.parse(input)) { const s = free[1] < free[0] ? 1 : 0; const e = free[s] + x.f; end = Math.max(end, e); free[s] = e + 450; }
+    return end;
+  },
+  gen(r) {
+    const REAL = ["waetz-asimov-01-es", "laboratorio-de-voz-es", "opensourcesince1517-es", "clillc-es", "elenco-es", "opensourceware-since-1517-es", "aguanta-ae-dude-es", "origin-flight-es", "ola-abierta-emprende-es", "tu-sala-es", "luxar-ae-space-es"];
+    const W = ["molt", "nodo", "faro", "oso", "jet", "loft", "torre", "hilo", "voz", "rostro", "red", "miel", "portal", "testigo"];
+    const out = [], used = new Set();
+    for (let i = 0; i < 48; i++) {
+      let slug; do slug = r.chance(0.25) ? r.pick(REAL) : `${r.pick(W)}-${r.pick(W)}-${r.pick(["es", "en"])}`; while (used.has(slug)); used.add(slug);
+      const sec = r.int(38, 72), ff = r.int(0, 29);
+      out.push(`${slug} ${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}.${String(ff).padStart(2, "0")} ${r.int(260, 720)}`);
+    }
+    return out.join("\n");
+  }
+});
+
+/* ⚠ SPOILER · æ Advent day 7 · reference solver + input generator. MIT. */
+AE.day(7, {
+  title: { es: "La retícula de puntos", en: "The dot lattice" },
+  teaser: { es: "Los detalles pequeños desaparecen. Las figuras se disuelven y vuelven.", en: "Small details vanish. Figures dissolve and come back." },
+  story: {
+    es: `<p>La capa de puntos de nuestras películas convierte una figura en una retícula. Tu entrada es un dibujo de <code>#</code> (tinta) y <code>.</code> (papel). Filas y columnas se cuentan desde 0.</p>
+<p>Los puntos caen solo donde fila y columna son ambas <em>pares</em> y la celda tiene tinta. Pero a este tamaño los detalles pequeños desaparecen: un punto <em>sobrevive</em> solo si al menos 2 de sus 8 celdas vecinas tienen tinta (fuera del dibujo cuenta como papel).</p>
+<p><b>¿Cuántos puntos sobreviven?</b></p>`,
+    en: `<p>The dot layer of our films turns a figure into a lattice. Your input is a drawing of <code>#</code> (ink) and <code>.</code> (paper). Rows and columns count from 0.</p>
+<p>Dots land only where row and column are both <em>even</em> and the cell is ink. But at this size small details vanish: a dot <em>survives</em> only if at least 2 of its 8 neighbouring cells are ink (outside the drawing counts as paper).</p>
+<p><b>How many dots survive?</b></p>`
+  },
+  story2: {
+    es: `<p>Efecto <em>disolver y reensamblar</em>. Cada punto superviviente en <code>(fila r, columna c)</code> se mueve en cada paso <code>vx = ((7c + 3r) mod 7) − 3</code> columnas y <code>vy = ((5r + c) mod 5) − 2</code> filas, dando la vuelta por los bordes del dibujo (ancho W, alto H).</p>
+<p><b>¿Cuál es el primer paso t &gt; 0 en el que todos los puntos vuelven a la vez a su lugar original?</b></p>`,
+    en: `<p>The <em>dissolve and reassemble</em> effect. Each surviving dot at <code>(row r, column c)</code> moves every step by <code>vx = ((7c + 3r) mod 7) − 3</code> columns and <code>vy = ((5r + c) mod 5) − 2</code> rows, wrapping around the drawing's edges (width W, height H).</p>
+<p><b>What is the first step t &gt; 0 at which every dot is back at its original place at the same time?</b></p>`
+  },
+  example: `##......
+###.....
+###...#.
+........
+..##....
+..##....`,
+  ex: [4, 24],
+  dots(input) {
+    const g = AE.lines(input), H = g.length, W = g[0].length, ink = (r, c) => r >= 0 && r < H && c >= 0 && c < W && g[r][c] === "#", out = [];
+    for (let r = 0; r < H; r += 2) for (let c = 0; c < W; c += 2) {
+      if (!ink(r, c)) continue; let n = 0;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dr || dc) && ink(r + dr, c + dc)) n++;
+      if (n >= 2) out.push([r, c]);
+    }
+    return { W, H, out };
+  },
+  p1(input) { return this.dots(input).out.length; },
+  p2(input) {
+    const { W, H, out } = this.dots(input); let L = 1;
+    for (const [r, c] of out) {
+      const vx = ((7 * c + 3 * r) % 7) - 3, vy = ((5 * r + c) % 5) - 2;
+      const px = vx ? W / AE.gcd(vx, W) : 1, py = vy ? H / AE.gcd(vy, H) : 1;
+      L = AE.lcm(L, AE.lcm(px, py));
+    }
+    return L;
+  },
+  gen(r) {
+    const W = r.int(48, 72), H = r.int(30, 46), g = Array.from({ length: H }, () => Array(W).fill("."));
+    for (let k = 0; k < 9; k++) {
+      const cx = r.int(0, W - 1), cy = r.int(0, H - 1);
+      if (r.chance(0.5)) { const R = r.int(3, 8); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if ((x - cx) ** 2 + ((y - cy) * 1.6) ** 2 <= R * R) g[y][x] = "#"; }
+      else { const w = r.int(3, 14), h = r.int(2, 8); for (let y = cy; y < Math.min(H, cy + h); y++) for (let x = cx; x < Math.min(W, cx + w); x++) g[y][x] = "#"; }
+    }
+    for (let k = 0; k < 40; k++) g[r.int(0, H - 1)][r.int(0, W - 1)] = "#";
+    return g.map(row => row.join("")).join("\n");
+  }
+});
+
+/* ⚠ SPOILER · æ Advent day 8 · reference solver + input generator. MIT. */
+AE.day(8, {
+  title: { es: "Fonemas para una voz pequeña", en: "Phonemes for a tiny voice" },
+  teaser: { es: "Antes de hablar, la voz necesita fonemas.", en: "Before it speaks, the voice needs phonemes." },
+  story: {
+    es: `<p>Nuestras voces pequeñas (tiny-voca-latam) leen fonemas, no letras. Este acertijo usa un inventario <em>conceptual</em> de reglas, no el real del modelo. Tu entrada: reglas <code>grafema -&gt; fonema</code>, una línea en blanco y luego la transcripción.</p>
+<p>Pasa todo a minúsculas. Una palabra es una secuencia de letras (cualquier otro carácter separa palabras). Lee cada palabra de izquierda a derecha: en cada posición aplica la regla del grafema <em>más largo</em> que coincida; si ninguna coincide, la letra es su propio fonema. El fonema <code>∅</code> es mudo y no cuenta. Un fonema de varios caracteres (como <code>tʃ</code>) cuenta como uno.</p>
+<p><b>¿Cuántos fonemas tiene la transcripción?</b></p>`,
+    en: `<p>Our tiny voices (tiny-voca-latam) read phonemes, not letters. This puzzle uses a <em>conceptual</em> rule inventory, not the model's real one. Your input: rules <code>grapheme -&gt; phoneme</code>, a blank line, then the transcript.</p>
+<p>Lowercase everything. A word is a run of letters (any other character separates words). Read each word left to right: at each position apply the rule of the <em>longest</em> matching grapheme; if none matches, the letter is its own phoneme. The phoneme <code>∅</code> is silent and doesn't count. A multi-character phoneme (like <code>tʃ</code>) counts as one.</p>
+<p><b>How many phonemes does the transcript have?</b></p>`
+  },
+  story2: {
+    es: `<p>Para entrenar la voz importan los pares. Dentro de cada palabra, cuenta cada par de fonemas consecutivos (bigrama) tras quitar los mudos.</p>
+<p><b>Multiplica cuántas veces aparece el bigrama más frecuente por el número de bigramas distintos.</b></p>`,
+    en: `<p>To train the voice, pairs matter. Inside each word, count every pair of consecutive phonemes (bigram) after removing the silent ones.</p>
+<p><b>Multiply how many times the most frequent bigram appears by the number of distinct bigrams.</b></p>`
+  },
+  example: `ch -> tʃ
+ll -> ʝ
+qu -> k
+rr -> r:
+h -> ∅
+
+hola llama chorro, queso que`,
+  ex: [17, 22],
+  parse(input) {
+    const [head, ...rest] = String(input).replace(/\r/g, "").split(/\n\s*\n/);
+    const rules = new Map(); for (const l of AE.lines(head)) { const [a, b] = l.split("->").map(s => s.trim()); rules.set(a.toLowerCase(), b); }
+    const maxLen = Math.max(1, ...[...rules.keys()].map(k => [...k].length));
+    const words = rest.join("\n").toLowerCase().match(/\p{L}+/gu) || [];
+    return words.map(w => {
+      const ch = [...w], ph = []; let i = 0;
+      while (i < ch.length) {
+        let done = false;
+        for (let L = Math.min(maxLen, ch.length - i); L >= 1; L--) { const gr = ch.slice(i, i + L).join(""); if (rules.has(gr)) { const p = rules.get(gr); if (p !== "∅") ph.push(p); i += L; done = true; break; } }
+        if (!done) { ph.push(ch[i]); i++; }
+      }
+      return ph;
+    });
+  },
+  p1(input) { return this.parse(input).reduce((s, w) => s + w.length, 0); },
+  p2(input) {
+    const cnt = new Map();
+    for (const w of this.parse(input)) for (let i = 0; i + 1 < w.length; i++) { const k = w[i] + "\u0001" + w[i + 1]; cnt.set(k, (cnt.get(k) || 0) + 1); }
+    return Math.max(0, ...cnt.values()) * cnt.size;
+  },
+  gen(r) {
+    const base = [["ch", "tʃ"], ["ll", "ʝ"], ["qu", "k"], ["rr", "r:"], ["h", "∅"], ["gü", "gw"], ["ñ", "ɲ"], ["v", "b"], ["z", "s"], ["y", "ʝ"], ["á", "a"], ["é", "e"], ["í", "i"], ["ó", "o"], ["ú", "u"], ["æ", "ae"], ["sh", "ʃ"], ["tz", "ts"]];
+    const rules = base.filter(() => r.chance(0.8));
+    const words = ["agente", "principal", "hilo", "llave", "chispa", "perro", "guerra", "horizonte", "cielo", "cinco", "queso", "quema", "voz", "zapato", "niño", "pingüino", "guitarra", "guerrero", "chorro", "lluvia", "hacia", "xilófono", "yema", "mañana", "corazón", "canción", "año", "wætz", "æl", "nodo", "red", "testigo", "recibo", "autoridad", "contexto", "molt", "oso", "miel", "biblia", "rostro", "sala", "película", "fonema", "voca", "hermes", "hark", "asimov", "luz", "noche", "portal", "jet", "origen", "cuchillo", "chiquillo", "quehacer", "zorro", "huella", "shalom", "quetzal"];
+    const lines = [];
+    for (let i = 0; i < 70; i++) { const n = r.int(5, 11), ws = []; for (let k = 0; k < n; k++) ws.push(r.pick(words)); lines.push(ws.join(r.pick([" ", " ", " ", ", "])) + r.pick([".", "", "!", "?"])); }
+    return rules.map(([a, b]) => `${a} -> ${b}`).join("\n") + "\n\n" + lines.join("\n");
+  }
+});
+
+/* ⚠ SPOILER · æ Advent day 9 · reference solver + input generator. MIT. */
+AE.day(9, {
+  title: { es: "cli entra, llc sale", en: "cli in, llc out" },
+  teaser: { es: "¿cli:// o Cli.llc://? Depende de si ya es LLC.", en: "cli:// or Cli.llc://? It depends on whether it's an LLC yet." },
+  story: {
+    es: `<p>La regla de direcciones de Yæl: <code>Cli.llc://nombre</code> solo cuando la entidad <em>ya es</em> una LLC; si no, simplemente <code>cli://nombre</code>. El esquema muestra el estado de formación.</p>
+<p>Tu entrada es una bitácora, una acción por línea: <code>form N</code> (la entidad N empieza, como cli), <code>llc N</code> (la formación terminó: N es LLC) y <code>ref DIRECCIÓN</code>. Una <code>ref</code> es correcta si la entidad existe en ese momento y el esquema coincide con su estado. Hay líneas que todavía no entiendes: ignóralas.</p>
+<p><b>¿Cuántas referencias son correctas?</b></p>`,
+    en: `<p>Yæl's address rule: <code>Cli.llc://name</code> only once the entity <em>is</em> an LLC; otherwise simply <code>cli://name</code>. The scheme shows formation status.</p>
+<p>Your input is a log, one action per line: <code>form N</code> (entity N starts, as cli), <code>llc N</code> (formation finished: N is an LLC) and <code>ref ADDRESS</code>. A <code>ref</code> is correct if the entity exists at that moment and the scheme matches its status. There are lines you don't understand yet: ignore them.</p>
+<p><b>How many references are correct?</b></p>`
+  },
+  story2: {
+    es: `<p>Las líneas misteriosas (una extensión de este acertijo): <code>rename A B</code> — la entidad A pasa a llamarse B con su mismo estado, y A deja de existir. <code>dissolve N</code> — N deja de ser LLC (sigue existiendo como cli).</p>
+<p><b>Con todas las reglas, suma los números de línea (desde 1) de las referencias <em>incorrectas</em>.</b></p>`,
+    en: `<p>The mystery lines (an extension made for this puzzle): <code>rename A B</code> — entity A is now called B with the same status, and A no longer exists. <code>dissolve N</code> — N stops being an LLC (it still exists as cli).</p>
+<p><b>With all the rules, add up the line numbers (from 1) of the <em>incorrect</em> references.</b></p>`
+  },
+  example: `form wætz
+ref cli://wætz
+ref Cli.llc://wætz
+llc wætz
+ref Cli.llc://wætz
+rename wætz waetz
+ref Cli.llc://wætz
+ref Cli.llc://waetz
+dissolve waetz
+ref cli://waetz
+ref cli://hans`,
+  ex: [3, 21],
+  run(input, full) {
+    const st = new Map(); let ok = 0, badSum = 0;
+    String(input).replace(/\r/g, "").split("\n").forEach((raw, i) => {
+      const l = raw.trim(); if (!l) return; const [op, a, b] = l.split(/\s+/);
+      if (op === "form") st.set(a, "cli");
+      else if (op === "llc") { if (st.has(a)) st.set(a, "llc"); }
+      else if (op === "rename" && full) { if (st.has(a)) { st.set(b, st.get(a)); st.delete(a); } }
+      else if (op === "dissolve" && full) { if (st.has(a)) st.set(a, "cli"); }
+      else if (op === "ref") {
+        const m = a.match(/^(cli|Cli\.llc):\/\/(.+)$/); const good = !!m && st.has(m[2]) && (m[1] === "cli" ? "cli" : "llc") === st.get(m[2]);
+        if (good) ok++; else badSum += i + 1;
+      }
+    });
+    return full ? badSum : ok;
+  },
+  p1(input) { return this.run(input, false); },
+  p2(input) { return this.run(input, true); },
+  gen(r) {
+    const N = ["wætz", "hans", "enzo", "luxar", "neuromitosis", "doola", "molt", "faro", "nodo", "quetzal", "sala", "oso", "aesimov", "hermes", "codex", "torre", "loft", "miel", "jet", "voca"];
+    const st = new Map(), out = [], all = [];
+    const fresh = () => { let n; do n = `${r.pick(N)}${r.chance(0.5) ? "-" + r.int(1, 99) : ""}`; while (all.includes(n)); all.push(n); return n; };
+    for (let i = 0; i < 320; i++) {
+      const k = r(), live = [...st.keys()];
+      if (k < 0.12 || !live.length) { const n = fresh(); st.set(n, "cli"); out.push(`form ${n}`); }
+      else if (k < 0.2) { const n = r.pick(live); st.set(n, "llc"); out.push(`llc ${n}`); }
+      else if (k < 0.24) { const n = r.pick(live), m = fresh(); st.set(m, st.get(n)); st.delete(n); out.push(`rename ${n} ${m}`); }
+      else if (k < 0.27) { const n = r.pick(live); st.set(n, "cli"); out.push(`dissolve ${n}`); }
+      else {
+        const n = r.chance(0.9) ? r.pick(live) : r.pick(all), s = st.get(n);
+        const right = s === "llc" ? "Cli.llc" : "cli", wrong = s === "llc" ? "cli" : "Cli.llc";
+        out.push(`ref ${r.chance(0.72) ? right : wrong}://${n}`);
+      }
+    }
+    return out.join("\n");
+  }
+});
+
+/* ⚠ SPOILER · æ Advent day 10 · reference solver + input generator. MIT. */
+AE.day(10, {
+  title: { es: "La familia æsymov", en: "The æsymov family" },
+  teaser: { es: "Una cabeza, muchas caras: color y corona.", en: "One head, many faces: colour and crown." },
+  story: {
+    es: `<p>Los æsymov comparten la misma cabeza; solo cambian <em>color</em> y <em>corona</em>. Canon: Private Client cian con check <code>v|</code> → <code>Cv</code>; æ.store verde con anillo de 7 puntos → <code>Go</code>; llm.store ámbar con luna creciente → <code>A)</code>; æææ QR azul con cuadro QR → <code>B#</code>; Yæl.com oro con sol de 12 rayos → <code>Y*</code>.</p>
+<p>Tu entrada es una pared de caras: filas de fichas separadas por espacios, cada una letra de color + corona. Cualquier otra combinación es una falsificación.</p>
+<p><b>¿Cuántas caras son canónicas?</b></p>`,
+    en: `<p>The æsymovs share one head; only <em>colour</em> and <em>crown</em> change. Canon: Private Client cyan with the <code>v|</code> check → <code>Cv</code>; æ.store green with a 7-dot ring → <code>Go</code>; llm.store amber with a crescent moon → <code>A)</code>; æææ QR blue with a QR square → <code>B#</code>; Yæl.com gold with a 12-ray sun → <code>Y*</code>.</p>
+<p>Your input is a wall of faces: rows of tokens separated by spaces, each a colour letter + crown. Any other combination is a forgery.</p>
+<p><b>How many faces are canonical?</b></p>`
+  },
+  story2: {
+    es: `<p>Las caras canónicas iguales que se tocan por un lado (arriba, abajo, izquierda, derecha) forman una región. El valor de una región es su tamaño × la cadencia de su edición en días: <code>Cv</code> 1 (cada post firmado), <code>Go</code> 7 (semanal), <code>A)</code> 30 (mensual), <code>B#</code> 91 (trimestral), <code>Y*</code> 365 (anual).</p>
+<p><b>¿Cuál es el mayor valor de una región?</b></p>`,
+    en: `<p>Identical canonical faces that touch on a side (up, down, left, right) form a region. A region's value is its size × its edition's cadence in days: <code>Cv</code> 1 (every signed post), <code>Go</code> 7 (weekly), <code>A)</code> 30 (monthly), <code>B#</code> 91 (quarterly), <code>Y*</code> 365 (annual).</p>
+<p><b>What is the largest value of any region?</b></p>`
+  },
+  example: `Cv Cv Go G#
+Cv A) Go Go
+B# A) A) Y*
+B# C* Y* Y*`,
+  ex: [14, 1095],
+  CAD: { "Cv": 1, "Go": 7, "A)": 30, "B#": 91, "Y*": 365 },
+  parse(input) { return AE.lines(input).map(l => l.split(/\s+/)); },
+  p1(input) { return this.parse(input).flat().filter(t => t in this.CAD).length; },
+  p2(input) {
+    const g = this.parse(input), seen = new Set(); let best = 0;
+    for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) {
+      const t = g[y][x]; if (!(t in this.CAD) || seen.has(y + "," + x)) continue;
+      let n = 0; const st = [[y, x]]; seen.add(y + "," + x);
+      while (st.length) { const [a, b] = st.pop(); n++;
+        for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = a + da, q = b + db, k = p + "," + q;
+          if (g[p] && g[p][q] === t && !seen.has(k)) { seen.add(k); st.push([p, q]); } } }
+      best = Math.max(best, n * this.CAD[t]);
+    }
+    return best;
+  },
+  gen(r) {
+    const C = Object.keys(this.CAD), S = 26, g = Array.from({ length: S }, () => Array(S).fill(null));
+    const w = { "Cv": 9, "Go": 6, "A)": 4, "B#": 3, "Y*": 1 }; const bag = C.flatMap(c => Array(w[c]).fill(c));
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const nb = [g[y - 1] && g[y - 1][x], g[y][x - 1]].filter(Boolean);
+      g[y][x] = nb.length && r.chance(0.55) ? r.pick(nb) : r.pick(bag);
+    }
+    const colors = "CGABY", crowns = "vo)#*";
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (r.chance(0.12)) { let f; do f = r.pick([...colors]) + r.pick([...crowns]); while (f in this.CAD); g[y][x] = f; }
+    return g.map(row => row.join(" ")).join("\n");
+  }
+});
+
+/* ⚠ SPOILER · æ Advent day 11 · reference solver + input generator. MIT. */
+AE.day(11, {
+  title: { es: "Las signaturas del Oso", en: "The Bear's signatures" },
+  teaser: { es: "Basilea, 1569. Un oso, un panal y cuadernillos por todas partes.", en: "Basel, 1569. A bear, a honeycomb and gatherings everywhere." },
+  story: {
+    es: `<p>La <b>Biblia del Oso</b>, traducción de Casiodoro de Reina, se imprimió en Basilea en 1569; su portada muestra un oso alcanzando un panal de miel. Los impresores marcaban los pliegos con <em>signaturas</em>: letra del cuadernillo + número de hoja + cara (<code>r</code> recto, <code>v</code> vuelto).</p>
+<p>Convención de este acertijo (no es la colación real del libro): el alfabeto de signaturas tiene 23 letras, <code>A B C D E F G H I K L M N O P Q R S T V X Y Z</code> (sin J, U ni W). Cada cuadernillo tiene 8 hojas. Primero van los cuadernillos de una letra (<code>A</code>…<code>Z</code>), luego los dobles (<code>Aa</code>…<code>Zz</code>), luego los triples (<code>Aaa</code>…). Así <code>A1</code> es la hoja 1, <code>B1</code> la hoja 9 y <code>Aa1</code> la hoja 185.</p>
+<p>Tu entrada es un plan de lectura: rangos <code>INICIO-FIN</code>. <b>Suma los números de hoja de todos los extremos (inicio y fin) de todos los rangos.</b></p>`,
+    en: `<p>The <b>Bear Bible</b> (Biblia del Oso), Casiodoro de Reina's Spanish translation, was printed in Basel in 1569; its title page shows a bear reaching for a honeycomb. Printers marked sheets with <em>signatures</em>: gathering letter + leaf number + side (<code>r</code> recto, <code>v</code> verso).</p>
+<p>This puzzle's convention (not the book's real collation): the signature alphabet has 23 letters, <code>A B C D E F G H I K L M N O P Q R S T V X Y Z</code> (no J, U or W). Each gathering has 8 leaves. Single-letter gatherings come first (<code>A</code>…<code>Z</code>), then doubled (<code>Aa</code>…<code>Zz</code>), then tripled (<code>Aaa</code>…). So <code>A1</code> is leaf 1, <code>B1</code> leaf 9 and <code>Aa1</code> leaf 185.</p>
+<p>Your input is a reading plan: ranges <code>START-END</code>. <b>Add up the leaf numbers of every endpoint (start and end) of every range.</b></p>`
+  },
+  story2: {
+    es: `<p>Cada hoja tiene dos páginas: el recto de la hoja <code>n</code> es la página <code>2n−1</code> y el vuelto la <code>2n</code>. Cada rango cubre todas las páginas desde su inicio hasta su fin, ambos incluidos.</p>
+<p><b>¿Cuántas páginas distintas cubre el plan completo?</b></p>`,
+    en: `<p>Each leaf has two pages: the recto of leaf <code>n</code> is page <code>2n−1</code> and the verso is page <code>2n</code>. Each range covers every page from its start to its end, inclusive.</p>
+<p><b>How many distinct pages does the whole plan cover?</b></p>`
+  },
+  example: `A1r-A2v
+A2r-B1r
+Aa3v-Aa3v`,
+  ex: [388, 18],
+  AL: "ABCDEFGHIKLMNOPQRSTVXYZ",
+  sig(s) {
+    const m = s.match(/^([A-Za-z]+)(\d+)([rv])$/), L = m[1], k = L.length, i = this.AL.indexOf(L[0].toUpperCase());
+    const leaf = ((k - 1) * 23 + i) * 8 + +m[2]; return { leaf, page: 2 * leaf - (m[3] === "r" ? 1 : 0) };
+  },
+  parse(input) { return AE.lines(input).map(l => l.split("-").map(x => this.sig(x.trim()))); },
+  p1(input) { return this.parse(input).reduce((s, [a, b]) => s + a.leaf + b.leaf, 0); },
+  p2(input) {
+    const iv = this.parse(input).map(([a, b]) => [a.page, b.page]).sort((x, y) => x[0] - y[0]); let tot = 0, cs = -1, ce = -2;
+    for (const [s, e] of iv) { if (s > ce + 1) { if (ce >= cs && cs >= 0) tot += ce - cs + 1; cs = s; ce = e; } else ce = Math.max(ce, e); }
+    if (cs >= 0) tot += ce - cs + 1; return tot;
+  },
+  name(leaf, side) {
+    const g = Math.floor((leaf - 1) / 8), k = Math.floor(g / 23) + 1, i = g % 23, ch = this.AL[i];
+    return ch + ch.toLowerCase().repeat(k - 1) + ((leaf - 1) % 8 + 1) + side;
+  },
+  gen(r) {
+    const out = [], MAX = 23 * 3 * 8;
+    for (let i = 0; i < 90; i++) {
+      const sp = r.int(1, 2 * MAX - 1), ep = Math.min(2 * MAX, sp + r.int(0, 44));
+      const p2s = p => this.name(Math.ceil(p / 2), p % 2 ? "r" : "v");
+      out.push(`${p2s(sp)}-${p2s(ep)}`);
+    }
+    return out.join("\n");
+  }
+});
+
+/* ⚠ SPOILER · æ Advent day 12 · reference solver + input generator. MIT. */
+AE.day(12, {
+  title: { es: "Muchos agentes. Un principal.", en: "Many agents. One principal." },
+  teaser: { es: "Todas las rutas llegan al principal. Pero no antes del testigo.", en: "Every route reaches the principal. But not before the witness." },
+  story: {
+    es: `<p>Última noche. Los agentes están dispersos por la red y cada intención debe llegar al principal, <code>pc</code> (PrivateClient.ai). Tu entrada lista enlaces <code>A B costo</code>, que se recorren en ambos sentidos. Los agentes son los nodos que empiezan por <code>agent-</code>.</p>
+<p><b>Suma, para cada agente, el costo de la ruta más barata hasta <code>pc</code>.</b></p>`,
+    en: `<p>Last night. The agents are scattered across the network and every intent must reach the principal, <code>pc</code> (PrivateClient.ai). Your input lists links <code>A B cost</code>, usable in both directions. Agents are the nodes whose names start with <code>agent-</code>.</p>
+<p><b>Add up, for every agent, the cost of the cheapest route to <code>pc</code>.</b></p>`
+  },
+  story2: {
+    es: `<p>Evidence ≠ Authority, pero sin evidencia no hay autoridad: cada intención debe pasar primero por el nodo <code>witness</code> (📟) y solo después llegar a <code>pc</code>. En el tramo del agente al testigo está prohibido tocar <code>pc</code>.</p>
+<p><b>Suma, para cada agente, el costo más barato agente → <code>witness</code> (sin pasar por <code>pc</code>) → <code>pc</code>.</b></p>`,
+    en: `<p>Evidence ≠ Authority, but without evidence there is no authority: every intent must first pass the <code>witness</code> node (📟) and only then reach <code>pc</code>. On the leg from agent to witness, touching <code>pc</code> is forbidden.</p>
+<p><b>Add up, for every agent, the cheapest cost agent → <code>witness</code> (without passing <code>pc</code>) → <code>pc</code>.</b></p>`
+  },
+  example: `agent-1 origin 2
+agent-2 osw 3
+origin pc 5
+origin witness 1
+osw witness 4
+witness pc 2
+osw pc 1`,
+  ex: [9, 14],
+  graph(input) { const G = new Map(), add = (a, b, w) => { if (!G.has(a)) G.set(a, []); G.get(a).push([b, w]); };
+    for (const l of AE.lines(input)) { const [a, b, w] = l.split(/\s+/); add(a, b, +w); add(b, a, +w); } return G; },
+  dij(G, src, ban) {
+    const D = new Map([[src, 0]]), Q = [[0, src]], done = new Set();
+    while (Q.length) { let bi = 0; for (let i = 1; i < Q.length; i++) if (Q[i][0] < Q[bi][0]) bi = i; const [d, u] = Q.splice(bi, 1)[0];
+      if (done.has(u)) continue; done.add(u);
+      for (const [v, w] of G.get(u) || []) { if (v === ban) continue; const nd = d + w; if (!D.has(v) || nd < D.get(v)) { D.set(v, nd); Q.push([nd, v]); } } }
+    return D;
+  },
+  agents(G) { return [...G.keys()].filter(k => k.startsWith("agent-")); },
+  p1(input) { const G = this.graph(input), D = this.dij(G, "pc"); return this.agents(G).reduce((s, a) => s + D.get(a), 0); },
+  p2(input) { const G = this.graph(input), Dw = this.dij(G, "witness", "pc"), wp = this.dij(G, "witness").get("pc");
+    return this.agents(G).reduce((s, a) => s + Dw.get(a) + wp, 0); },
+  gen(r) {
+    const nodes = ["origin", "aaa", "pc", "ael", "li", "cli", "teo", "osw", "witness"];
+    for (let i = 1; i <= 40; i++) nodes.push("relay-" + String(i).padStart(2, "0"));
+    const ag = r.shuffle(Array.from({ length: 99 }, (_, i) => i + 1)).slice(0, 30).map(i => "agent-" + i);
+    const order = r.shuffle(nodes.slice()), edges = new Map(), E = (a, b, w) => { if (a === b) return; const k = [a, b].sort().join(" "); if (!edges.has(k)) edges.set(k, `${a} ${b} ${w}`); };
+    for (let i = 1; i < order.length; i++) E(order[i], order[r.int(0, i - 1)], r.int(1, 20));
+    for (let i = 0; i < 70; i++) E(r.pick(nodes), r.pick(nodes), r.int(1, 30));
+    for (const a of ag) { E(a, r.pick(nodes.filter(n => n !== "pc" && n !== "witness")), r.int(1, 15)); if (r.chance(0.4)) E(a, r.pick(nodes), r.int(5, 25)); }
+    const out = r.shuffle([...edges.values()]).join("\n");
+    return Number.isFinite(this.p2(out)) && Number.isFinite(this.p1(out)) ? out : this.gen(r);
+  }
+});
+
+</script>
+<script>
+"use strict";
+(function(){
+const START="2026-12-", DAYS=12;
+const T={
+ es:{subtitle:"12 días · 24 estrellas",inspired:"Inspirado en",inspired2:"de Eric Wastl. Acertijos originales del contexto æ; sin afiliación.",
+  seedLabel:"Tu nombre o semilla",use:"Usar",random:"Aleatoria",seedNote:"Tu nombre o semilla genera tu entrada en este navegador; nada sale de aquí. Misma semilla, misma entrada.",
+  locked:"abre",open:"abierto",back:"← Calendario",part:"Parte",example:"Ejemplo",exAns:"En el ejemplo la respuesta es",input:"Tu entrada",copy:"Copiar",copied:"Copiada ✓",dl:"Descargar .txt",
+  answer:"Tu respuesta",send:"Enviar",right:"¡Correcta! Ganaste una estrella ⭐",wrong:"No es correcta. Revisa y vuelve a intentar.",
+  both:"Día completo: ⭐⭐. Vuelve mañana a medianoche (hora de Chicago).",p1done:"Parte 1 resuelta ⭐",
+  lockMsg:d=>`Este día se abre el ${d} de diciembre a medianoche, hora de Chicago (America/Chicago).`,
+  next:t=>`Próximo día en ${t} · medianoche America/Chicago`,allOpen:"Los 12 días están abiertos.",
+  lOrigin:"vuela la red",lSala:"la sala",lRepo:"código y soluciones (spoilers)",license:"Código MIT · acertijos originales · forkéalo y hazlo tuyo",
+  dayN:n=>`Día ${n}`,empty:"Escribe una respuesta."},
+ en:{subtitle:"12 days · 24 stars",inspired:"Inspired by",inspired2:"by Eric Wastl. Original puzzles from the æ context; not affiliated.",
+  seedLabel:"Your name or seed",use:"Use",random:"Random",seedNote:"Your name or seed generates your input in this browser; nothing leaves it. Same seed, same input.",
+  locked:"opens",open:"open",back:"← Calendar",part:"Part",example:"Example",exAns:"In the example the answer is",input:"Your input",copy:"Copy",copied:"Copied ✓",dl:"Download .txt",
+  answer:"Your answer",send:"Submit",right:"Correct! You earned a star ⭐",wrong:"Not correct. Check and try again.",
+  both:"Day complete: ⭐⭐. Come back tomorrow at midnight (Chicago time).",p1done:"Part 1 solved ⭐",
+  lockMsg:d=>`This day opens on December ${d} at midnight, Chicago time (America/Chicago).`,
+  next:t=>`Next day in ${t} · midnight America/Chicago`,allOpen:"All 12 days are open.",
+  lOrigin:"fly the network",lSala:"the sala",lRepo:"code and solutions (spoilers)",license:"MIT code · original puzzles · fork it, make it yours",
+  dayN:n=>`Day ${n}`,empty:"Type an answer."}
+};
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+let lang=(store.get("aeadv.lang")||(navigator.language||"es").slice(0,2))==="en"?"en":"es";
+const WORDS=["jet","oso","miel","nodo","faro","loft","hilo","voz","molt","sala","torre","quetzal","enzo","portal"];
+function randSeed(){const a=new Uint32Array(2);(crypto.getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*4e9));
+ return WORDS[a[0]%WORDS.length]+"-"+(a[1]%46656).toString(36).toUpperCase().padStart(3,"0")}
+let seed=store.get("aeadv.seed")||randSeed();
+let stars={};try{stars=JSON.parse(store.get("aeadv.stars")||"{}")||{}}catch(_){stars={}}
+const key=()=>"s:"+seed;
+const got=(n,p)=>!!((stars[key()]||{})[n]||[])[p-1];
+function give(n,p){const k=key();stars[k]=stars[k]||{};stars[k][n]=stars[k][n]||[0,0];stars[k][n][p-1]=1;store.set("aeadv.stars",JSON.stringify(stars))}
+/* time in America/Chicago */
+function chi(){const f=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+ const p={};for(const x of f.formatToParts(new Date()))p[x.type]=x.value;return p}
+function isOpen(n){const p=chi();return `${p.year}-${p.month}-${p.day}`>=START+String(n).padStart(2,"0")}
+let inputs={},hashes={};
+function inputFor(n){const k=n+"|"+seed;if(!(k in inputs))inputs[k]=AE.input(n,seed);return inputs[k]}
+const norm=s=>String(s).replace(/[\s,_]/g,"").trim();
+const hashAns=(n,p,a)=>AE.sha256(`ae-advent|${n}|${p}|${seed}|${norm(a)}`);
+function expected(n,p){const k=n+"|"+p+"|"+seed;if(!(k in hashes)){const D=AE.days[n],inp=inputFor(n);hashes[k]=hashAns(n,p,p===1?D.p1(inp):D.p2(inp))}return hashes[k]}
+function total(){let t=0;for(let n=1;n<=DAYS;n++)t+=(got(n,1)?1:0)+(got(n,2)?1:0);return t}
+const BARS=["var(--y)","var(--b)","var(--g)"];
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function renderCal(){
+ const cal=$("cal");cal.innerHTML="";const cur=+((location.hash.match(/dia-(\d+)/)||[])[1]||0);
+ for(let n=1;n<=DAYS;n++){const D=AE.days[n],open=isOpen(n),b=document.createElement("button");
+  b.className="day"+(open?"":" locked")+(n===cur?" cur":"");b.type="button";
+  const s=(got(n,1)?"⭐":"☆")+(got(n,2)?"⭐":"☆");
+  b.innerHTML=`<i class="bar" style="background:${BARS[(n-1)%3]}"></i><span class="n">${n}</span><span class="t">${open?esc(D.title[lang]):"🔒 "+T[lang].locked+" "+(lang==="es"?n+" dic":"Dec "+n)}</span><span class="s" aria-label="${(got(n,1)?1:0)+(got(n,2)?1:0)} ⭐">${open?s:""}</span>`;
+  b.setAttribute("aria-label",`${T[lang].dayN(n)}${open?": "+D.title[lang]:" · "+T[lang].locked}`);
+  b.onclick=()=>{location.hash="dia-"+n};cal.appendChild(b)}
+ $("tot").textContent=total();$("who").textContent=seed;
+}
+function renderDay(n){
+ const v=$("view"),D=AE.days[n];if(!D){v.hidden=true;return}
+ v.hidden=false;const L=T[lang];
+ if(!isOpen(n)){v.innerHTML=`<button id="bBack">${L.back}</button><h2>${L.dayN(n)} · 🔒</h2><p class="lockbox">${esc(D.teaser[lang])}</p><p class="lockbox">${L.lockMsg(n)}</p>`;
+  $("bBack").onclick=back;return}
+ const s1=got(n,1),s2=got(n,2),inp=inputFor(n);
+ const ex=esc(D.example);
+ let h=`<button id="bBack">${L.back}</button><h2>${L.dayN(n)} · ${esc(D.title[lang])}</h2>
+ <h3>${L.part} 1 ${s1?"⭐":""}</h3><div class="story">${D.story[lang]}</div>
+ <h3>${L.example}</h3><pre tabindex="0">${ex}</pre><p class="exans">${L.exAns} <code>${D.ex[0]}</code>.</p>
+ <h3>${L.input} · <span style="color:var(--cyan)">${esc(seed)}</span></h3><pre id="inp" tabindex="0">${esc(inp)}</pre>
+ <div class="tools"><button id="bCopy">${L.copy}</button><button id="bDl">${L.dl}</button></div>`;
+ const ok=p=>just===p?`<p class="msg ok"><span class="star pop">⭐</span> ${L.right}</p>`:"";
+ h+=s1?`<p class="done">${L.p1done}</p>`+ok(1):ansForm(1);
+ if(s1){h+=`<h3>${L.part} 2 ${s2?"⭐":""}</h3><div class="story">${D.story2[lang]}</div><p class="exans">${L.exAns} <code>${D.ex[1]}</code>.</p>`;
+  h+=s2?ok(2)+`<p class="done">${L.both}</p>`:ansForm(2)}
+ v.innerHTML=h;just=0;$("bBack").onclick=back;
+ $("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText(inp);$("bCopy").textContent=L.copied}catch(_){const r=document.createRange();r.selectNodeContents($("inp"));const s=getSelection();s.removeAllRanges();s.addRange(r)}};
+ $("bDl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([inp+"\n"],{type:"text/plain;charset=utf-8"}));a.download=`ae-advent-dia${String(n).padStart(2,"0")}-${seed.replace(/[^\w-]/g,"_")}.txt`;document.body.appendChild(a);a.click();a.remove()};
+ for(const p of [1,2]){const f=$("f"+p);if(!f)continue;f.onsubmit=e=>{e.preventDefault();const val=$("a"+p).value,m=$("m"+p);
+  if(!norm(val)){m.className="msg no";m.textContent=L.empty;return}
+  if(hashAns(n,p,val)===expected(n,p)){give(n,p);just=p;renderCal();renderDay(n);const nx=$("a2");if(nx)nx.focus()}
+  else{m.className="msg no";m.textContent=L.wrong}}}
+}
+let just=0;
+function ansForm(p){const L=T[lang];return `<form class="ans" id="f${p}" autocomplete="off"><label class="sr" for="a${p}">${L.answer} ${p}</label><input id="a${p}" inputmode="numeric" placeholder="${L.answer}" spellcheck="false"><button type="submit">${L.send}</button></form><p class="msg" id="m${p}" role="status"></p>`}
+function back(){history.pushState("",document.title,location.pathname+location.search);route()}
+function route(){const m=location.hash.match(/dia-(\d+)/);renderCal();if(m){renderDay(+m[1]);$("view").scrollIntoView({block:"start"})}else $("view").hidden=true}
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll("[data-t]").forEach(e=>{const t=T[lang][e.dataset.t];if(typeof t==="string")e.textContent=t});
+ $("bLang").textContent=lang==="es"?"EN":"ES";$("seed").placeholder=T[lang].seedLabel;const m=location.hash.match(/dia-(\d+)/);renderCal();if(m)renderDay(+m[1])}
+$("bLang").onclick=()=>{lang=lang==="es"?"en":"es";store.set("aeadv.lang",lang);applyLang()};
+function setSeed(s){s=String(s).trim().slice(0,40);if(!s)return;seed=s;store.set("aeadv.seed",seed);$("seed").value=seed;route()}
+$("fSeed").onsubmit=e=>{e.preventDefault();setSeed($("seed").value)};
+$("bRand").onclick=()=>setSeed(randSeed());
+function tick(){const p=chi(),secs=86400-(+p.hour*3600+ +p.minute*60+ +p.second);let nextDay=0;for(let n=1;n<=DAYS;n++)if(!isOpen(n)){nextDay=n;break}
+ if(!nextDay){$("next").textContent=T[lang].allOpen;return}
+ const hh=String(Math.floor(secs/3600)).padStart(2,"0"),mm=String(Math.floor(secs%3600/60)).padStart(2,"0"),ss=String(secs%60).padStart(2,"0");
+ const today=`${p.year}-${p.month}-${p.day}`,until=START+String(nextDay).padStart(2,"0");
+ const tm=new Date(Date.UTC(+p.year,+p.month-1,+p.day+1)).toISOString().slice(0,10);
+ const t=until===tm?`${hh}:${mm}:${ss}`:(lang==="es"?`${nextDay} dic`:`Dec ${nextDay}`);
+ $("next").textContent=T[lang].next(t);
+ if(secs<=1)setTimeout(()=>{renderCal()},1500)}
+addEventListener("hashchange",route);
+$("seed").value=seed;store.set("aeadv.seed",seed);
+applyLang();route();tick();setInterval(tick,1000);
+window.AE_ADVENT={seed:()=>seed,isOpen,days:DAYS};
+})();
+</script>
+</body>
+</html>

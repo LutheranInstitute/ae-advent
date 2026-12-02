@@ -1,0 +1,235 @@
+<!doctype html>
+<!--
+  æ Advent · æ://advent · 2026
+  12 original puzzles grounded in the æ:// / #OSW context, by Yæl Méndez & Hark.
+  Inspired by Advent of Code (https://adventofcode.com/) by Eric Wastl. Not affiliated;
+  no Advent of Code text, story or inputs are used.
+  Look reused from ORIGIN (https://myaelmendez.github.io/origin/flight/, MIT). No LOWLIGHT-derived code here.
+  MIT License · Copyright (c) 2026 Yæl Méndez · Fork freely. Preserve attribution.
+  ⚠ The input generators and the answer checkers live in this file, so the solvers are readable below.
+    That is by design (#opensourceware): play first, read later.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<title>æ Advent · æ://advent 2026</title>
+<meta name="description" content="12 acertijos originales del contexto æ:// #OSW, inspirados en Advent of Code. 12 original puzzles from the æ:// #OSW context, inspired by Advent of Code.">
+<meta property="og:title" content="æ Advent · æ://advent 2026">
+<meta property="og:description" content="12 días · 24 estrellas · acertijos originales del ecosistema æ. 12 days · 24 stars · original puzzles.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 10'%3E%3Crect width='9' height='9' fill='%23F2C94C'/%3E%3Crect x='10' width='9' height='9' fill='%234C9BE8'/%3E%3Crect x='20' width='9' height='9' fill='%233DDC84'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#f3eedf;--dim:#f3eedf99;--line:#f3eedf2e;--gold:#f2d16b;--cyan:#00f3ff;--void:#05060a;--y:#F2C94C;--b:#4C9BE8;--g:#3DDC84;--red:#ff6b5a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--void);color:var(--ink);font:400 15px/1.55 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+ background-image:linear-gradient(#f3eedf08 1px,transparent 1px),linear-gradient(90deg,#f3eedf08 1px,transparent 1px);background-size:32px 32px;overflow-x:hidden}
+a{color:var(--gold)}a:hover{color:var(--ink)}
+.wrap{max-width:980px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.sq{display:inline-flex;gap:4px;margin-bottom:10px}.sq i{width:16px;height:16px;display:block}
+h1{margin:0;font-weight:200;font-size:clamp(34px,9vw,64px);letter-spacing:.22em;line-height:1;text-transform:uppercase}
+h1 b{font-weight:600;text-transform:none}
+.lc{text-transform:none}
+.sub{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:12px;margin-top:8px}
+.credit{font-size:12px;color:var(--dim);margin:6px 0 0;max-width:560px}
+button,.btn{font:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:#0009;border:1px solid #f3eedf66;
+ padding:10px 14px;min-height:44px;min-width:44px;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button[disabled]{opacity:.45;cursor:default}
+input{font:inherit;font-size:16px;color:var(--ink);background:#000;border:1px solid #f3eedf66;border-radius:2px;padding:10px 12px;min-height:44px;min-width:0}
+.player{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 6px;padding:12px;border:1px solid var(--line);background:#05060acc}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--cyan);color:var(--cyan);padding:6px 10px;min-height:44px;max-width:100%;overflow:hidden}
+.badge svg{flex:none}.badge span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player form{display:flex;gap:8px;flex:1 1 260px;min-width:0}.player form input{flex:1}
+.total{margin-left:auto;font-size:18px;letter-spacing:.08em;white-space:nowrap}
+.note{font-size:12px;color:var(--dim);margin:4px 0 0}
+#next{font-size:12px;color:var(--dim);margin:10px 0 0;letter-spacing:.08em}
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:18px 0}
+@media (max-width:720px){.cal{grid-template-columns:repeat(3,1fr)}}
+.day{position:relative;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;min-height:104px;padding:10px;text-transform:none;letter-spacing:.02em;background:#0b0d14;border-color:var(--line)}
+.day .n{font-size:26px;font-weight:200;line-height:1}
+.day .t{font-size:11px;color:var(--dim);line-height:1.3;overflow-wrap:anywhere}
+.day .s{font-size:14px;letter-spacing:.1em}
+.day.locked{background:repeating-linear-gradient(135deg,#0b0d14 0 8px,#080a10 8px 16px)}
+.day.locked .n{opacity:.5}
+.day.cur{border-color:var(--gold)}
+.day .bar{position:absolute;left:0;right:0;top:0;height:3px}
+#view{border:1px solid var(--line);background:#05060ae6;padding:16px;margin-top:8px}
+#view[hidden]{display:none}
+#view h2{margin:0 0 4px;font-weight:300;font-size:clamp(20px,5vw,30px);letter-spacing:.04em}
+#view h3{margin:22px 0 6px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.story p{margin:.6em 0;overflow-wrap:anywhere}
+code{color:var(--gold);background:#f2d16b12;padding:0 3px;border-radius:2px;overflow-wrap:anywhere}
+pre{margin:6px 0;background:#000;border:1px solid var(--line);padding:10px;max-height:280px;overflow:auto;font-size:13px;line-height:1.4;white-space:pre;max-width:100%}
+.exans{font-size:13px;color:var(--dim)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.ans{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.ans input{flex:1 1 180px}
+.msg{min-height:1.4em;font-size:14px}.msg.ok{color:var(--g)}.msg.no{color:var(--red)}
+.star{display:inline-block}
+.done{color:var(--g);font-size:14px;margin:10px 0}
+.lockbox{color:var(--dim)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:22px 0}
+.links a{font-size:12px;letter-spacing:.06em;text-transform:none;justify-content:flex-start;color:var(--ink)}
+footer{border-top:1px solid var(--line);margin-top:26px;padding-top:14px;font-size:12px;color:var(--dim);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+.marks{display:flex;gap:10px}.mark{border:1px solid var(--line);padding:6px 10px;color:var(--ink);letter-spacing:.1em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .45s ease-out}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="sq" aria-hidden="true"><i style="background:var(--y)"></i><i style="background:var(--b)"></i><i style="background:var(--g)"></i></div>
+    <h1><b>æ</b> Advent</h1>
+    <div class="sub"><span class="lc">æ://advent</span> · 2026 · <span data-t="subtitle"></span></div>
+    <p class="credit"><span data-t="inspired"></span> <a href="https://adventofcode.com/" target="_blank" rel="noopener">Advent of Code</a> <span data-t="inspired2"></span></p>
+  </div>
+  <button id="bLang" aria-label="Language / idioma">EN</button>
+</header>
+
+<section class="player" aria-label="player">
+  <div class="badge" title="Private Client"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 5 L9 17 L15 5 M20 3 V19" fill="none" stroke="#00f3ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="who"></span></div>
+  <form id="fSeed" autocomplete="off">
+    <label class="sr" for="seed" data-t="seedLabel"></label>
+    <input id="seed" maxlength="40" spellcheck="false">
+    <button type="submit" data-t="use"></button>
+    <button type="button" id="bRand" data-t="random"></button>
+  </form>
+  <div class="total" aria-live="polite"><span id="tot">0</span>/24 ⭐</div>
+  <p class="note" data-t="seedNote" style="flex-basis:100%"></p>
+</section>
+<p id="next"></p>
+
+<nav class="cal" id="cal" aria-label="calendar"></nav>
+
+<section id="view" hidden aria-live="polite"></section>
+
+<div class="links">
+  <a class="btn" href="https://myaelmendez.github.io/origin/flight/" target="_blank" rel="noopener">🛩️ ORIGIN · <span data-t="lOrigin"></span></a>
+  <a class="btn" href="https://lutheraninstitute.github.io/molt-photos/" target="_blank" rel="noopener">🎬 æ://motion_pictures · <span data-t="lSala"></span></a>
+  <a class="btn" href="https://github.com/LutheranInstitute/ae-advent" target="_blank" rel="noopener">⌥ GitHub · <span data-t="lRepo"></span></a>
+</div>
+
+<footer>
+  <div>#opensourceware · #OSW<br>Many agents. One principal.<br><span data-t="license"></span></div>
+  <div class="marks" aria-label="marks"><span class="mark" title="Yæl Méndez · developer">æ dude</span><span class="mark" title="Instituto Luterano Latinoamericano">L://</span></div>
+</footer>
+</div>
+
+<script>
+/*__AE__*/
+</script>
+<script>
+"use strict";
+(function(){
+const START="2026-12-", DAYS=12;
+const T={
+ es:{subtitle:"12 días · 24 estrellas",inspired:"Inspirado en",inspired2:"de Eric Wastl. Acertijos originales del contexto æ; sin afiliación.",
+  seedLabel:"Tu nombre o semilla",use:"Usar",random:"Aleatoria",seedNote:"Tu nombre o semilla genera tu entrada en este navegador; nada sale de aquí. Misma semilla, misma entrada.",
+  locked:"abre",open:"abierto",back:"← Calendario",part:"Parte",example:"Ejemplo",exAns:"En el ejemplo la respuesta es",input:"Tu entrada",copy:"Copiar",copied:"Copiada ✓",dl:"Descargar .txt",
+  answer:"Tu respuesta",send:"Enviar",right:"¡Correcta! Ganaste una estrella ⭐",wrong:"No es correcta. Revisa y vuelve a intentar.",
+  both:"Día completo: ⭐⭐. Vuelve mañana a medianoche (hora de Chicago).",p1done:"Parte 1 resuelta ⭐",
+  lockMsg:d=>`Este día se abre el ${d} de diciembre a medianoche, hora de Chicago (America/Chicago).`,
+  next:t=>`Próximo día en ${t} · medianoche America/Chicago`,allOpen:"Los 12 días están abiertos.",
+  lOrigin:"vuela la red",lSala:"la sala",lRepo:"código y soluciones (spoilers)",license:"Código MIT · acertijos originales · forkéalo y hazlo tuyo",
+  dayN:n=>`Día ${n}`,empty:"Escribe una respuesta."},
+ en:{subtitle:"12 days · 24 stars",inspired:"Inspired by",inspired2:"by Eric Wastl. Original puzzles from the æ context; not affiliated.",
+  seedLabel:"Your name or seed",use:"Use",random:"Random",seedNote:"Your name or seed generates your input in this browser; nothing leaves it. Same seed, same input.",
+  locked:"opens",open:"open",back:"← Calendar",part:"Part",example:"Example",exAns:"In the example the answer is",input:"Your input",copy:"Copy",copied:"Copied ✓",dl:"Download .txt",
+  answer:"Your answer",send:"Submit",right:"Correct! You earned a star ⭐",wrong:"Not correct. Check and try again.",
+  both:"Day complete: ⭐⭐. Come back tomorrow at midnight (Chicago time).",p1done:"Part 1 solved ⭐",
+  lockMsg:d=>`This day opens on December ${d} at midnight, Chicago time (America/Chicago).`,
+  next:t=>`Next day in ${t} · midnight America/Chicago`,allOpen:"All 12 days are open.",
+  lOrigin:"fly the network",lSala:"the sala",lRepo:"code and solutions (spoilers)",license:"MIT code · original puzzles · fork it, make it yours",
+  dayN:n=>`Day ${n}`,empty:"Type an answer."}
+};
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+let lang=(store.get("aeadv.lang")||(navigator.language||"es").slice(0,2))==="en"?"en":"es";
+const WORDS=["jet","oso","miel","nodo","faro","loft","hilo","voz","molt","sala","torre","quetzal","enzo","portal"];
+function randSeed(){const a=new Uint32Array(2);(crypto.getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*4e9));
+ return WORDS[a[0]%WORDS.length]+"-"+(a[1]%46656).toString(36).toUpperCase().padStart(3,"0")}
+let seed=store.get("aeadv.seed")||randSeed();
+let stars={};try{stars=JSON.parse(store.get("aeadv.stars")||"{}")||{}}catch(_){stars={}}
+const key=()=>"s:"+seed;
+const got=(n,p)=>!!((stars[key()]||{})[n]||[])[p-1];
+function give(n,p){const k=key();stars[k]=stars[k]||{};stars[k][n]=stars[k][n]||[0,0];stars[k][n][p-1]=1;store.set("aeadv.stars",JSON.stringify(stars))}
+/* time in America/Chicago */
+function chi(){const f=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+ const p={};for(const x of f.formatToParts(new Date()))p[x.type]=x.value;return p}
+function isOpen(n){const p=chi();return `${p.year}-${p.month}-${p.day}`>=START+String(n).padStart(2,"0")}
+let inputs={},hashes={};
+function inputFor(n){const k=n+"|"+seed;if(!(k in inputs))inputs[k]=AE.input(n,seed);return inputs[k]}
+const norm=s=>String(s).replace(/[\s,_]/g,"").trim();
+const hashAns=(n,p,a)=>AE.sha256(`ae-advent|${n}|${p}|${seed}|${norm(a)}`);
+function expected(n,p){const k=n+"|"+p+"|"+seed;if(!(k in hashes)){const D=AE.days[n],inp=inputFor(n);hashes[k]=hashAns(n,p,p===1?D.p1(inp):D.p2(inp))}return hashes[k]}
+function total(){let t=0;for(let n=1;n<=DAYS;n++)t+=(got(n,1)?1:0)+(got(n,2)?1:0);return t}
+const BARS=["var(--y)","var(--b)","var(--g)"];
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function renderCal(){
+ const cal=$("cal");cal.innerHTML="";const cur=+((location.hash.match(/dia-(\d+)/)||[])[1]||0);
+ for(let n=1;n<=DAYS;n++){const D=AE.days[n],open=isOpen(n),b=document.createElement("button");
+  b.className="day"+(open?"":" locked")+(n===cur?" cur":"");b.type="button";
+  const s=(got(n,1)?"⭐":"☆")+(got(n,2)?"⭐":"☆");
+  b.innerHTML=`<i class="bar" style="background:${BARS[(n-1)%3]}"></i><span class="n">${n}</span><span class="t">${open?esc(D.title[lang]):"🔒 "+T[lang].locked+" "+(lang==="es"?n+" dic":"Dec "+n)}</span><span class="s" aria-label="${(got(n,1)?1:0)+(got(n,2)?1:0)} ⭐">${open?s:""}</span>`;
+  b.setAttribute("aria-label",`${T[lang].dayN(n)}${open?": "+D.title[lang]:" · "+T[lang].locked}`);
+  b.onclick=()=>{location.hash="dia-"+n};cal.appendChild(b)}
+ $("tot").textContent=total();$("who").textContent=seed;
+}
+function renderDay(n){
+ const v=$("view"),D=AE.days[n];if(!D){v.hidden=true;return}
+ v.hidden=false;const L=T[lang];
+ if(!isOpen(n)){v.innerHTML=`<button id="bBack">${L.back}</button><h2>${L.dayN(n)} · 🔒</h2><p class="lockbox">${esc(D.teaser[lang])}</p><p class="lockbox">${L.lockMsg(n)}</p>`;
+  $("bBack").onclick=back;return}
+ const s1=got(n,1),s2=got(n,2),inp=inputFor(n);
+ const ex=esc(D.example);
+ let h=`<button id="bBack">${L.back}</button><h2>${L.dayN(n)} · ${esc(D.title[lang])}</h2>
+ <h3>${L.part} 1 ${s1?"⭐":""}</h3><div class="story">${D.story[lang]}</div>
+ <h3>${L.example}</h3><pre tabindex="0">${ex}</pre><p class="exans">${L.exAns} <code>${D.ex[0]}</code>.</p>
+ <h3>${L.input} · <span style="color:var(--cyan)">${esc(seed)}</span></h3><pre id="inp" tabindex="0">${esc(inp)}</pre>
+ <div class="tools"><button id="bCopy">${L.copy}</button><button id="bDl">${L.dl}</button></div>`;
+ const ok=p=>just===p?`<p class="msg ok"><span class="star pop">⭐</span> ${L.right}</p>`:"";
+ h+=s1?`<p class="done">${L.p1done}</p>`+ok(1):ansForm(1);
+ if(s1){h+=`<h3>${L.part} 2 ${s2?"⭐":""}</h3><div class="story">${D.story2[lang]}</div><p class="exans">${L.exAns} <code>${D.ex[1]}</code>.</p>`;
+  h+=s2?ok(2)+`<p class="done">${L.both}</p>`:ansForm(2)}
+ v.innerHTML=h;just=0;$("bBack").onclick=back;
+ $("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText(inp);$("bCopy").textContent=L.copied}catch(_){const r=document.createRange();r.selectNodeContents($("inp"));const s=getSelection();s.removeAllRanges();s.addRange(r)}};
+ $("bDl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([inp+"\n"],{type:"text/plain;charset=utf-8"}));a.download=`ae-advent-dia${String(n).padStart(2,"0")}-${seed.replace(/[^\w-]/g,"_")}.txt`;document.body.appendChild(a);a.click();a.remove()};
+ for(const p of [1,2]){const f=$("f"+p);if(!f)continue;f.onsubmit=e=>{e.preventDefault();const val=$("a"+p).value,m=$("m"+p);
+  if(!norm(val)){m.className="msg no";m.textContent=L.empty;return}
+  if(hashAns(n,p,val)===expected(n,p)){give(n,p);just=p;renderCal();renderDay(n);const nx=$("a2");if(nx)nx.focus()}
+  else{m.className="msg no";m.textContent=L.wrong}}}
+}
+let just=0;
+function ansForm(p){const L=T[lang];return `<form class="ans" id="f${p}" autocomplete="off"><label class="sr" for="a${p}">${L.answer} ${p}</label><input id="a${p}" inputmode="numeric" placeholder="${L.answer}" spellcheck="false"><button type="submit">${L.send}</button></form><p class="msg" id="m${p}" role="status"></p>`}
+function back(){history.pushState("",document.title,location.pathname+location.search);route()}
+function route(){const m=location.hash.match(/dia-(\d+)/);renderCal();if(m){renderDay(+m[1]);$("view").scrollIntoView({block:"start"})}else $("view").hidden=true}
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll("[data-t]").forEach(e=>{const t=T[lang][e.dataset.t];if(typeof t==="string")e.textContent=t});
+ $("bLang").textContent=lang==="es"?"EN":"ES";$("seed").placeholder=T[lang].seedLabel;const m=location.hash.match(/dia-(\d+)/);renderCal();if(m)renderDay(+m[1])}
+$("bLang").onclick=()=>{lang=lang==="es"?"en":"es";store.set("aeadv.lang",lang);applyLang()};
+function setSeed(s){s=String(s).trim().slice(0,40);if(!s)return;seed=s;store.set("aeadv.seed",seed);$("seed").value=seed;route()}
+$("fSeed").onsubmit=e=>{e.preventDefault();setSeed($("seed").value)};
+$("bRand").onclick=()=>setSeed(randSeed());
+function tick(){const p=chi(),secs=86400-(+p.hour*3600+ +p.minute*60+ +p.second);let nextDay=0;for(let n=1;n<=DAYS;n++)if(!isOpen(n)){nextDay=n;break}
+ if(!nextDay){$("next").textContent=T[lang].allOpen;return}
+ const hh=String(Math.floor(secs/3600)).padStart(2,"0"),mm=String(Math.floor(secs%3600/60)).padStart(2,"0"),ss=String(secs%60).padStart(2,"0");
+ const today=`${p.year}-${p.month}-${p.day}`,until=START+String(nextDay).padStart(2,"0");
+ const tm=new Date(Date.UTC(+p.year,+p.month-1,+p.day+1)).toISOString().slice(0,10);
+ const t=until===tm?`${hh}:${mm}:${ss}`:(lang==="es"?`${nextDay} dic`:`Dec ${nextDay}`);
+ $("next").textContent=T[lang].next(t);
+ if(secs<=1)setTimeout(()=>{renderCal()},1500)}
+addEventListener("hashchange",route);
+$("seed").value=seed;store.set("aeadv.seed",seed);
+applyLang();route();tick();setInterval(tick,1000);
+window.AE_ADVENT={seed:()=>seed,isOpen,days:DAYS};
+})();
+</script>
+</body>
+</html>
